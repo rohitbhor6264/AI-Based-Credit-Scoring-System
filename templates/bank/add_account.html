@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+{% block title %}Add Bank Account — CreditAI Pro{% endblock %}
+{% block content %}
+<style>
+    .bank-logo-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 8px;
+        margin-bottom: 1.5rem;
+    }
+    .bank-logo-item {
+        background: var(--bg2);
+        border: 2px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 6px;
+        text-align: center;
+        font-size: 0.65rem;
+        font-weight: 700;
+        color: var(--text2);
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .bank-logo-item:hover, .bank-logo-item.selected {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: rgba(0,212,255,0.05);
+    }
+    .bank-logo-item .bank-icon { font-size: 1.4rem; display: block; margin-bottom: 4px; }
+    .form-section {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.5rem;
+        margin-bottom: 1.25rem;
+    }
+    .form-section-title {
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--border);
+    }
+    .ifsc-info {
+        background: rgba(0,212,255,0.06);
+        border: 1px solid rgba(0,212,255,0.2);
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 0.78rem;
+        color: var(--accent);
+        margin-top: 6px;
+        display: none;
+    }
+    .error-msg { color: var(--red); font-size: 0.78rem; margin-top: 4px; }
+    .helper { color: var(--text3); font-size: 0.72rem; margin-top: 4px; }
+    .tip-box {
+        background: rgba(255,215,0,0.06);
+        border: 1px solid rgba(255,215,0,0.2);
+        border-radius: 10px;
+        padding: 1rem;
+        font-size: 0.82rem;
+        color: var(--yellow);
+        margin-bottom: 1.25rem;
+    }
+</style>
+
+<div class="page">
+<div class="container" style="max-width: 860px;">
+    <div class="section-header">
+        <div>
+            <h1 class="section-title">🏛️ Link Bank Account</h1>
+            <p class="section-subtitle">Add your bank account to enable loan processing and financial analysis</p>
+        </div>
+        <a href="{% url 'bank_accounts' %}" class="btn btn-outline">← Back</a>
+    </div>
+
+    <div class="tip-box">
+        ⚡ <strong>Tip:</strong> Ensure your PAN is linked to your bank account for faster verification. Bank statement data (average balance, credits, debits) is used by our AI to assess loan eligibility.
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <!-- Bank Selection -->
+        <div class="form-section">
+            <div class="form-section-title">🏦 Select Your Bank</div>
+            <div class="bank-logo-grid" id="bankLogoGrid">
+                <div class="bank-logo-item" data-value="SBI" onclick="selectBank(this)">
+                    <span class="bank-icon">🏦</span>SBI
+                </div>
+                <div class="bank-logo-item" data-value="HDFC" onclick="selectBank(this)">
+                    <span class="bank-icon">🔵</span>HDFC
+                </div>
+                <div class="bank-logo-item" data-value="ICICI" onclick="selectBank(this)">
+                    <span class="bank-icon">🟠</span>ICICI
+                </div>
+                <div class="bank-logo-item" data-value="AXIS" onclick="selectBank(this)">
+                    <span class="bank-icon">🔴</span>AXIS
+                </div>
+                <div class="bank-logo-item" data-value="PNB" onclick="selectBank(this)">
+                    <span class="bank-icon">🟤</span>PNB
+                </div>
+                <div class="bank-logo-item" data-value="BOB" onclick="selectBank(this)">
+                    <span class="bank-icon">🟡</span>BOB
+                </div>
+                <div class="bank-logo-item" data-value="CANARA" onclick="selectBank(this)">
+                    <span class="bank-icon">🟢</span>CANARA
+                </div>
+                <div class="bank-logo-item" data-value="KOTAK" onclick="selectBank(this)">
+                    <span class="bank-icon">🔶</span>KOTAK
+                </div>
+                <div class="bank-logo-item" data-value="YES" onclick="selectBank(this)">
+                    <span class="bank-icon">💙</span>YES
+                </div>
+                <div class="bank-logo-item" data-value="INDUSIND" onclick="selectBank(this)">
+                    <span class="bank-icon">🟣</span>INDUSIND
+                </div>
+                <div class="bank-logo-item" data-value="UNION" onclick="selectBank(this)">
+                    <span class="bank-icon">🔷</span>UNION
+                </div>
+                <div class="bank-logo-item" data-value="IDBI" onclick="selectBank(this)">
+                    <span class="bank-icon">⬛</span>IDBI
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Bank Name *</label>
+                {{ form.bank_name }}
+            </div>
+        </div>
+
+        <!-- Account Details -->
+        <div class="form-section">
+            <div class="form-section-title">📋 Account Information</div>
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label class="form-label">Account Number *</label>
+                    {{ form.account_number }}
+                    <div class="helper">Enter your full account number (9-18 digits)</div>
+                    {% if form.account_number.errors %}<div class="error-msg">{{ form.account_number.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Account Type *</label>
+                    {{ form.account_type }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">IFSC Code *</label>
+                    {{ form.ifsc_code }}
+                    <div class="ifsc-info" id="ifscInfo">✓ Valid IFSC format</div>
+                    {% if form.ifsc_code.errors %}<div class="error-msg">{{ form.ifsc_code.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Account Holder Name *</label>
+                    {{ form.account_holder_name }}
+                    <div class="helper">As printed on cheque/passbook</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Branch Name *</label>
+                    {{ form.branch_name }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Account Opened Date *</label>
+                    {{ form.account_opened_date }}
+                </div>
+            </div>
+            <div class="grid grid-2" style="margin-top:0.5rem;">
+                <div class="form-group">
+                    <label class="form-label">Primary Account?</label>
+                    <div class="check-group">
+                        {{ form.is_primary }}
+                        <span style="font-size:0.875rem; color:var(--text2);">Set as primary account for loan disbursement</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">PAN Linked to Account?</label>
+                    <div class="check-group">
+                        {{ form.pan_linked }}
+                        <span style="font-size:0.875rem; color:var(--text2);">PAN card is linked to this bank account</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Financial Details -->
+        <div class="form-section">
+            <div class="form-section-title">💰 Financial Details <span style="font-size:0.72rem;color:var(--text2);font-weight:400;">(Used by AI for credit assessment)</span></div>
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label class="form-label">Current Account Balance (₹) *</label>
+                    {{ form.account_balance }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">6-Month Avg Monthly Balance (₹) *</label>
+                    {{ form.avg_monthly_balance }}
+                    <div class="helper">Average balance maintained over last 6 months</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Avg Monthly Credits (₹)</label>
+                    {{ form.monthly_credits }}
+                    <div class="helper">Average monthly credit transactions</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Avg Monthly Debits (₹)</label>
+                    {{ form.monthly_debits }}
+                </div>
+            </div>
+            <div class="form-group" style="max-width:300px;">
+                <label class="form-label">Cheque/ECS Bounce Count (last 12 months)</label>
+                {{ form.bounce_count }}
+                <div class="helper">⚠️ High bounce count negatively impacts loan eligibility</div>
+                {% if form.bounce_count.errors %}<div class="error-msg">{{ form.bounce_count.errors.0 }}</div>{% endif %}
+            </div>
+        </div>
+
+        <div style="display:flex; gap:1rem; justify-content:flex-end;">
+            <a href="{% url 'bank_accounts' %}" class="btn btn-outline">Cancel</a>
+            <button type="submit" class="btn btn-primary btn-lg">
+                🏛️ Link Bank Account
+            </button>
+        </div>
+    </form>
+</div>
+</div>
+
+<script>
+// Bank logo selector
+function selectBank(el) {
+    document.querySelectorAll('.bank-logo-item').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    document.querySelector('[name="bank_name"]').value = el.dataset.value;
+}
+
+// IFSC validation
+const ifscInput = document.querySelector('[name="ifsc_code"]');
+const ifscInfo = document.getElementById('ifscInfo');
+ifscInput.addEventListener('input', function() {
+    const val = this.value.toUpperCase();
+    this.value = val;
+    const valid = /^[A-Z]{4}0[A-Z0-9]{6}$/.test(val);
+    if (val.length === 11) {
+        ifscInfo.style.display = 'block';
+        if (valid) {
+            ifscInfo.style.color = 'var(--green)';
+            ifscInfo.textContent = `✓ Valid IFSC: ${val.slice(0,4)} • Branch Code: ${val.slice(5)}`;
+        } else {
+            ifscInfo.style.color = 'var(--red)';
+            ifscInfo.textContent = '✗ Invalid IFSC format. Expected: ABCD0123456';
+        }
+    } else {
+        ifscInfo.style.display = 'none';
+    }
+});
+
+// Sync bank logo with dropdown
+document.querySelector('[name="bank_name"]').addEventListener('change', function() {
+    document.querySelectorAll('.bank-logo-item').forEach(b => {
+        b.classList.toggle('selected', b.dataset.value === this.value);
+    });
+});
+</script>
+{% endblock %}

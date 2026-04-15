@@ -1,0 +1,316 @@
+{% extends 'base.html' %}
+{% block title %}Credit Report — CreditAI Pro{% endblock %}
+{% block content %}
+<style>
+    .score-band {
+        display: flex;
+        gap: 0;
+        border-radius: 8px;
+        overflow: hidden;
+        height: 32px;
+        margin: 1rem 0;
+    }
+    .band-seg {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.65rem;
+        font-weight: 700;
+        color: rgba(0,0,0,0.7);
+        position: relative;
+    }
+    .score-marker {
+        position: absolute;
+        bottom: -24px;
+        transform: translateX(-50%);
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--text);
+        white-space: nowrap;
+    }
+    .score-pointer {
+        position: absolute;
+        bottom: -8px;
+        width: 0; height: 0;
+        border-left: 6px solid transparent;
+        border-right: 6px solid transparent;
+        border-bottom: 8px solid white;
+        transform: translateX(-50%);
+    }
+    .history-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(30,45,74,0.4);
+    }
+    .history-item:last-child { border-bottom: none; }
+    .history-score-badge {
+        min-width: 64px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 1.1rem;
+        font-weight: 800;
+        font-family: var(--font-mono);
+        text-align: center;
+    }
+    .trend-icon { font-size: 1.2rem; }
+    .factor-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.72rem;
+        margin: 2px;
+    }
+    .ftag-pos { background: rgba(0,229,160,0.1); color: var(--green); border: 1px solid rgba(0,229,160,0.2); }
+    .ftag-neg { background: rgba(255,68,102,0.1); color: var(--red); border: 1px solid rgba(255,68,102,0.2); }
+
+    .improvement-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.25rem;
+        border-left: 4px solid var(--accent);
+    }
+    .improvement-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 0;
+        border-bottom: 1px solid rgba(30,45,74,0.3);
+        font-size: 0.85rem;
+    }
+    .improvement-item:last-child { border-bottom: none; }
+    .imp-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+    .imp-text strong { display: block; font-size: 0.82rem; }
+    .imp-text span { color: var(--text2); font-size: 0.78rem; }
+</style>
+
+<div class="page">
+<div class="container" style="max-width:1000px;">
+    <div class="section-header">
+        <div>
+            <h1 class="section-title">📈 Credit Report</h1>
+            <p class="section-subtitle">{{ profile.full_name }} — PAN: <span class="font-mono text-accent">{{ profile.pan_number }}</span></p>
+        </div>
+        <a href="{% url 'apply_loan' %}" class="btn btn-primary">Apply for Loan</a>
+    </div>
+
+    {% if latest_score %}
+    <div class="grid" style="grid-template-columns:1fr 1.5fr;gap:1.5rem;margin-bottom:1.5rem;">
+
+        <!-- Current Score Card -->
+        <div class="card">
+            <div class="card-header"><div class="card-title">🎯 Current Credit Score</div></div>
+            <div style="text-align:center;padding:1rem 0;">
+                <div style="font-size:4rem;font-weight:900;font-family:var(--font-mono);line-height:1;
+                    color:{% if latest_score.score >= 750 %}var(--green){% elif latest_score.score >= 700 %}var(--accent){% elif latest_score.score >= 650 %}var(--yellow){% elif latest_score.score >= 550 %}var(--orange){% else %}var(--red){% endif %}">
+                    {{ latest_score.score }}
+                </div>
+                <div style="font-size:0.78rem;color:var(--text2);margin-top:4px;">out of 900</div>
+
+                <div style="margin:1.5rem 0;">
+                    {% if latest_score.score >= 750 %}
+                        <div style="font-size:1.1rem;font-weight:700;color:var(--green);">🟢 EXCELLENT</div>
+                        <div style="font-size:0.78rem;color:var(--text2);margin-top:4px;">High chance of loan approval at best rates</div>
+                    {% elif latest_score.score >= 700 %}
+                        <div style="font-size:1.1rem;font-weight:700;color:var(--accent);">🔵 GOOD</div>
+                        <div style="font-size:0.78rem;color:var(--text2);margin-top:4px;">Good approval chances with competitive rates</div>
+                    {% elif latest_score.score >= 650 %}
+                        <div style="font-size:1.1rem;font-weight:700;color:var(--yellow);">🟡 FAIR</div>
+                        <div style="font-size:0.78rem;color:var(--text2);margin-top:4px;">Moderate approval chances, slightly higher rates</div>
+                    {% elif latest_score.score >= 550 %}
+                        <div style="font-size:1.1rem;font-weight:700;color:var(--orange);">🟠 BELOW AVERAGE</div>
+                        <div style="font-size:0.78rem;color:var(--text2);margin-top:4px;">Lower chances; focus on improvement first</div>
+                    {% else %}
+                        <div style="font-size:1.1rem;font-weight:700;color:var(--red);">🔴 POOR</div>
+                        <div style="font-size:0.78rem;color:var(--text2);margin-top:4px;">Significant improvement needed before applying</div>
+                    {% endif %}
+                </div>
+
+                <!-- Score Band Visual -->
+                <div style="position:relative;padding-bottom:32px;">
+                    <div class="score-band">
+                        <div class="band-seg" style="background:#ff4466;flex:1.67;">300–500<br>Poor</div>
+                        <div class="band-seg" style="background:#ff8c42;flex:1.11;">550<br>Low</div>
+                        <div class="band-seg" style="background:#ffd700;flex:1.11;">650<br>Fair</div>
+                        <div class="band-seg" style="background:#7ee8a2;flex:0.56;">700</div>
+                        <div class="band-seg" style="background:#00e5a0;flex:1.67;">750–900<br>Excellent</div>
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem;text-align:left;">
+                    <div style="background:var(--bg2);border-radius:8px;padding:12px;">
+                        <div style="font-size:0.68rem;color:var(--text2);">MODEL VERSION</div>
+                        <div style="font-weight:700;font-family:var(--font-mono);color:var(--accent);">{{ latest_score.model_version }}</div>
+                    </div>
+                    <div style="background:var(--bg2);border-radius:8px;padding:12px;">
+                        <div style="font-size:0.68rem;color:var(--text2);">LAST UPDATED</div>
+                        <div style="font-weight:700;">{{ latest_score.score_date|date:"d M Y" }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Factors -->
+        <div>
+            <div class="card mb-2">
+                <div class="card-header">
+                    <div class="card-title">✅ Positive Factors</div>
+                    <span class="badge badge-success">{{ latest_score.factors_positive|length }} factors</span>
+                </div>
+                <div>
+                    {% for f in latest_score.factors_positive %}
+                    <span class="factor-tag ftag-pos">✓ {{ f }}</span>
+                    {% empty %}
+                    <div style="color:var(--text2);font-size:0.82rem;">Apply for a loan to generate detailed factor analysis.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card mb-2">
+                <div class="card-header">
+                    <div class="card-title">⚠️ Negative Factors</div>
+                    <span class="badge badge-danger">{{ latest_score.factors_negative|length }} factors</span>
+                </div>
+                <div>
+                    {% for f in latest_score.factors_negative %}
+                    <span class="factor-tag ftag-neg">✗ {{ f }}</span>
+                    {% empty %}
+                    <span class="factor-tag ftag-pos">✓ No negative factors — great financial health!</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Profile Snapshot -->
+            <div class="card">
+                <div class="card-header"><div class="card-title">👤 Profile Snapshot</div></div>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                    <div class="flex-between">
+                        <span class="text-sm text-muted">Employment</span>
+                        <span class="font-bold">{{ profile.get_employment_type_display }}</span>
+                    </div>
+                    <div class="flex-between">
+                        <span class="text-sm text-muted">Monthly Income</span>
+                        <span class="font-bold text-green">₹{{ profile.monthly_income|floatformat:0 }}</span>
+                    </div>
+                    <div class="flex-between">
+                        <span class="text-sm text-muted">Existing EMIs</span>
+                        <span class="font-bold">₹{{ profile.existing_emi|floatformat:0 }}/mo</span>
+                    </div>
+                    <div class="flex-between">
+                        <span class="text-sm text-muted">Active Loans</span>
+                        <span class="font-bold">{{ profile.existing_loans }}</span>
+                    </div>
+                    <div class="flex-between">
+                        <span class="text-sm text-muted">Credit History</span>
+                        {% if profile.credit_history %}
+                        <span class="badge badge-success">✓ Clean</span>
+                        {% else %}
+                        <span class="badge badge-danger">✗ Issues</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Score History Timeline -->
+    {% if score_history.count > 1 %}
+    <div class="card mb-3">
+        <div class="card-header">
+            <div class="card-title">📅 Score History</div>
+            <span class="text-sm text-muted">Last {{ score_history.count }} assessments</span>
+        </div>
+        {% for entry in score_history %}
+        <div class="history-item">
+            <div class="history-score-badge" style="
+                background:{% if entry.score >= 750 %}rgba(0,229,160,0.15){% elif entry.score >= 650 %}rgba(255,215,0,0.15){% else %}rgba(255,68,102,0.15){% endif %};
+                color:{% if entry.score >= 750 %}var(--green){% elif entry.score >= 650 %}var(--yellow){% else %}var(--red){% endif %};">
+                {{ entry.score }}
+            </div>
+            <div class="trend-icon">
+                {% if not forloop.last %}
+                    {% with prev=score_history|slice:"1:" %}
+                        📊
+                    {% endwith %}
+                {% else %}
+                    🆕
+                {% endif %}
+            </div>
+            <div style="flex:1;">
+                <div style="font-size:0.82rem;font-weight:600;">Assessment #{{ forloop.revcounter }}</div>
+                <div style="font-size:0.72rem;color:var(--text2);">{{ entry.score_date|date:"d M Y, H:i" }} — Model {{ entry.model_version }}</div>
+                <div style="margin-top:4px;">
+                    {% for f in entry.factors_positive|slice:":3" %}
+                    <span class="factor-tag ftag-pos" style="font-size:0.65rem;padding:2px 8px;">✓ {{ f }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            <div style="text-align:right;">
+                <div class="progress" style="width:120px;margin-bottom:4px;">
+                    <div class="progress-bar" style="width:{{ entry.score|floatformat:0 }}px;max-width:100%;background:{% if entry.score >= 750 %}var(--green){% elif entry.score >= 650 %}var(--yellow){% else %}var(--red){% endif %};"></div>
+                </div>
+                <span style="font-size:0.68rem;color:var(--text2);">{{ entry.score }}/900</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="card">
+        <div class="empty-state">
+            <div class="empty-icon">📊</div>
+            <div class="empty-title">No Credit Score Yet</div>
+            <div class="empty-desc">Apply for a loan to receive your first AI-generated credit score. The more financial information you provide, the more accurate your score will be.</div>
+            <a href="{% url 'apply_loan' %}" class="btn btn-primary btn-lg" style="margin-top:1rem;">Apply for a Loan</a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Improvement Tips -->
+    <div class="improvement-card">
+        <div style="font-size:1rem;font-weight:700;margin-bottom:1rem;color:var(--accent);">💡 How to Improve Your Credit Score</div>
+        <div class="improvement-item">
+            <div class="imp-icon">📜</div>
+            <div class="imp-text">
+                <strong>Maintain Clean Payment History</strong>
+                <span>Never miss EMI payments. Use auto-debit to avoid defaults—it affects 35% of your score.</span>
+            </div>
+        </div>
+        <div class="improvement-item">
+            <div class="imp-icon">💰</div>
+            <div class="imp-text">
+                <strong>Keep DTI Below 40%</strong>
+                <span>Keep your debt-to-income ratio below 40% and clear existing loans before applying for new ones.</span>
+            </div>
+        </div>
+        <div class="improvement-item">
+            <div class="imp-icon">🏦</div>
+            <div class="imp-text">
+                <strong>Maintain Good Bank Balance</strong>
+                <span>Maintain a good monthly balance, avoid zero balance, and link your PAN to all bank accounts.</span>
+            </div>
+        </div>
+        <div class="improvement-item">
+            <div class="imp-icon">🪪</div>
+            <div class="imp-text">
+                <strong>Link PAN to All Accounts</strong>
+                <span>Link your PAN to all bank accounts for complete details and faster verification.</span>
+            </div>
+        </div>
+        <div class="improvement-item">
+            <div class="imp-icon">📑</div>
+            <div class="imp-text">
+                <strong>Avoid Cheque Bounces</strong>
+                <span>Even 1–2 cheque bounces can lower your score. Keep enough balance before payments..</span>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}

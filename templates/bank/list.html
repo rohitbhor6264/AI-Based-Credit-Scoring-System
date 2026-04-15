@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% block title %}Bank Accounts — CreditAI Pro{% endblock %}
+{% block content %}
+<style>
+    .account-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1.5rem;
+        transition: all 0.2s;
+        position: relative;
+        overflow: hidden;
+    }
+    .account-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--accent), var(--green));
+        opacity: 0;
+        transition: opacity 0.2s;
+    }
+    .account-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+    .account-card:hover::before { opacity: 1; }
+    .account-card.primary-card { border-color: rgba(0,212,255,0.3); }
+    .account-card.primary-card::before { opacity: 1; }
+    .bank-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+    .bank-identity { display: flex; align-items: center; gap: 12px; }
+    .bank-icon-box {
+        width: 48px; height: 48px;
+        background: linear-gradient(135deg, rgba(0,212,255,0.12), rgba(0,229,160,0.08));
+        border: 1px solid var(--border2);
+        border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.5rem;
+    }
+    .bank-name { font-weight: 700; font-size: 1rem; }
+    .account-no { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text2); margin-top: 2px; }
+    .stat-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+    .mini-stat-label { font-size: 0.68rem; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; }
+    .mini-stat-val { font-size: 1rem; font-weight: 700; margin-top: 2px; }
+    .bounce-bar { height: 4px; border-radius: 2px; background: var(--border); margin-top: 6px; }
+    .bounce-fill { height: 100%; border-radius: 2px; }
+    .card-actions { display: flex; gap: 8px; margin-top: 1rem; }
+</style>
+
+<div class="page">
+<div class="container">
+    <div class="section-header">
+        <div>
+            <h1 class="section-title">🏛️ Linked Bank Accounts</h1>
+            <p class="section-subtitle">{{ profile.full_name }} — PAN: <span class="font-mono text-accent">{{ profile.pan_number }}</span></p>
+        </div>
+        <a href="{% url 'add_bank_account' %}" class="btn btn-primary">+ Add Bank Account</a>
+    </div>
+
+    {% if accounts %}
+    <div class="grid grid-2">
+        {% for acc in accounts %}
+        <div class="account-card {% if acc.is_primary %}primary-card{% endif %}">
+            <div class="bank-header">
+                <div class="bank-identity">
+                    <div class="bank-icon-box">🏦</div>
+                    <div>
+                        <div class="bank-name">{{ acc.get_bank_name_display }}</div>
+                        <div class="account-no">
+                            ****&nbsp;****&nbsp;****&nbsp;{{ acc.account_number|slice:"-4:" }}
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+                    {% if acc.is_primary %}
+                    <span class="badge badge-info">⭐ Primary</span>
+                    {% endif %}
+                    {% if acc.pan_linked %}
+                    <span class="badge badge-success">🪪 PAN Linked</span>
+                    {% else %}
+                    <span class="badge badge-danger">PAN Unlinked</span>
+                    {% endif %}
+                    {% if acc.is_active %}
+                    <span class="badge badge-success">● Active</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="flex-between">
+                <div>
+                    <div style="font-size:0.72rem;color:var(--text2);">ACCOUNT TYPE</div>
+                    <div style="font-weight:600;">{{ acc.get_account_type_display }}</div>
+                </div>
+                <div>
+                    <div style="font-size:0.72rem;color:var(--text2);">IFSC</div>
+                    <div style="font-weight:600;font-family:var(--font-mono);">{{ acc.ifsc_code }}</div>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-size:0.72rem;color:var(--text2);">BALANCE</div>
+                    <div style="font-size:1.25rem;font-weight:800;color:var(--green);">₹{{ acc.account_balance|floatformat:0 }}</div>
+                </div>
+            </div>
+
+            <div class="stat-row">
+                <div>
+                    <div class="mini-stat-label">Avg Balance</div>
+                    <div class="mini-stat-val text-accent">₹{{ acc.avg_monthly_balance|floatformat:0 }}</div>
+                </div>
+                <div>
+                    <div class="mini-stat-label">Monthly Credits</div>
+                    <div class="mini-stat-val text-green">₹{{ acc.monthly_credits|floatformat:0 }}</div>
+                </div>
+                <div>
+                    <div class="mini-stat-label">Bounces (12m)</div>
+                    <div class="mini-stat-val {% if acc.bounce_count == 0 %}text-green{% elif acc.bounce_count <= 2 %}text-yellow{% else %}text-red{% endif %}">
+                        {{ acc.bounce_count }}
+                        {% if acc.bounce_count == 0 %}<span style="font-size:0.7rem;color:var(--green);">✓ Clean</span>{% endif %}
+                    </div>
+                    {% if acc.bounce_count > 0 %}
+                    <div class="bounce-bar">
+                        <div class="bounce-fill" style="width:{% if acc.bounce_count >= 10 %}100{% else %}{{ acc.bounce_count }}0{% endif %}%;background:{% if acc.bounce_count <= 2 %}var(--yellow){% else %}var(--red){% endif %};"></div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div style="font-size:0.72rem;color:var(--text3);margin-top:10px;">
+                {{ acc.branch_name }} • Since {{ acc.account_opened_date|date:"M Y" }}
+            </div>
+
+            <div class="card-actions">
+                <form method="POST" action="{% url 'delete_bank_account' acc.pk %}" onsubmit="return confirm('Remove this bank account?')">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger" style="padding:6px 14px;font-size:0.78rem;">🗑 Remove</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="card mt-3">
+        <div class="card-header">
+            <div class="card-title">📊 Aggregate Financial Summary</div>
+        </div>
+        <div class="grid grid-4">
+            <div>
+                <div style="font-size:0.72rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;">Total Balance</div>
+                <div style="font-size:1.5rem;font-weight:800;color:var(--green);margin-top:4px;">
+                    ₹{% with total=0 %}{% for acc in accounts %}{{ acc.account_balance|add:total }}{% endfor %}{% endwith %}
+                </div>
+            </div>
+            <div>
+                <div style="font-size:0.72rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;">Accounts</div>
+                <div style="font-size:1.5rem;font-weight:800;color:var(--accent);margin-top:4px;">{{ accounts.count }}</div>
+            </div>
+            <div>
+                <div style="font-size:0.72rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;">PAN Linked</div>
+                <div style="font-size:1.5rem;font-weight:800;margin-top:4px;">
+                    {% with linked=0 %}
+                    {% for acc in accounts %}{% if acc.pan_linked %}+1{% endif %}{% endfor %}
+                    {% endwith %}
+                    / {{ accounts.count }}
+                </div>
+            </div>
+            <div>
+                <div style="font-size:0.72rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;">AI Impact</div>
+                <div style="font-size:0.875rem;font-weight:600;color:var(--accent);margin-top:8px;">Account data feeds into your credit score</div>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="card">
+        <div class="empty-state">
+            <div class="empty-icon">🏦</div>
+            <div class="empty-title">No Bank Accounts Linked</div>
+            <div class="empty-desc">Link your bank account to apply for loans. Your bank data helps our AI assess your creditworthiness accurately.</div>
+            <a href="{% url 'add_bank_account' %}" class="btn btn-primary btn-lg">+ Add Bank Account</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+</div>
+{% endblock %}

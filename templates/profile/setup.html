@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+{% block title %}Customer Profile — CreditAI Pro{% endblock %}
+{% block content %}
+<style>
+    .section-pill {
+        display:inline-flex; align-items:center; gap:6px;
+        background:rgba(0,212,255,0.08); border:1px solid rgba(0,212,255,0.2);
+        color:var(--accent); padding:4px 12px; border-radius:20px;
+        font-size:0.75rem; font-weight:700; letter-spacing:0.06em;
+        margin-bottom:1rem;
+    }
+    .pan-box {
+        background: linear-gradient(135deg, rgba(0,212,255,0.08), rgba(0,229,160,0.05));
+        border: 1px solid rgba(0,212,255,0.25);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        position: relative;
+    }
+    .pan-status {
+        position:absolute; top:1rem; right:1rem;
+        display:flex; align-items:center; gap:6px;
+        font-size:0.78rem; font-weight:600;
+    }
+    .pan-status.valid { color:var(--green); }
+    .pan-status.invalid { color:var(--red); }
+    .step-indicator {
+        display:flex; gap:0; margin-bottom:2rem;
+        background:var(--card); border:1px solid var(--border);
+        border-radius:50px; padding:4px; width:fit-content;
+    }
+    .step {
+        padding:6px 20px; border-radius:50px;
+        font-size:0.78rem; font-weight:600;
+        color:var(--text2); cursor:pointer;
+    }
+    .step.active { background:var(--accent); color:var(--bg); }
+    .step.done { color:var(--green); }
+    .error-msg { color:var(--red); font-size:0.78rem; margin-top:4px; }
+    .helper-text { color:var(--text3); font-size:0.75rem; margin-top:4px; }
+</style>
+<div class="page">
+<div class="container" style="max-width:900px;">
+    <div class="section-header">
+        <div>
+            <div class="section-pill">🪪 KYC & Profile</div>
+            <h1 class="section-title">Customer Profile Setup</h1>
+            <p class="section-subtitle">Complete your KYC with PAN details for loan eligibility assessment</p>
+        </div>
+    </div>
+
+    <form method="POST" id="profileForm">
+        {% csrf_token %}
+
+        <!-- PAN Card Section -->
+        <div class="pan-box">
+            <div class="pan-status" id="panStatus"></div>
+            <h3 style="font-size:1rem; font-weight:700; margin-bottom:1rem; display:flex;align-items:center;gap:8px;">
+                <span>🪪</span> PAN Card Details
+            </h3>
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label class="form-label">PAN Number *</label>
+                    {{ form.pan_number }}
+                    <div class="helper-text">Format: ABCDE1234F (5 letters, 4 digits, 1 letter)</div>
+                    {% if form.pan_number.errors %}<div class="error-msg">{{ form.pan_number.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Full Name (as per PAN) *</label>
+                    {{ form.full_name }}
+                    {% if form.full_name.errors %}<div class="error-msg">{{ form.full_name.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Personal Info -->
+        <div class="card mb-2">
+            <div class="card-header">
+                <div class="card-title">👤 Personal Information</div>
+            </div>
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label class="form-label">Date of Birth *</label>
+                    {{ form.date_of_birth }}
+                    {% if form.date_of_birth.errors %}<div class="error-msg">{{ form.date_of_birth.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Gender *</label>
+                    {{ form.gender }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mobile Number *</label>
+                    {{ form.phone }}
+                    {% if form.phone.errors %}<div class="error-msg">{{ form.phone.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email Address *</label>
+                    {{ form.email }}
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Residential Address *</label>
+                {{ form.address }}
+            </div>
+            <div class="grid grid-3">
+                <div class="form-group">
+                    <label class="form-label">City *</label>
+                    {{ form.city }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">State *</label>
+                    {{ form.state }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Pincode *</label>
+                    {{ form.pincode }}
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Property Area *</label>
+                {{ form.property_area }}
+            </div>
+        </div>
+
+        <!-- Financial Info -->
+        <div class="card mb-2">
+            <div class="card-header">
+                <div class="card-title">💼 Employment & Financial Details</div>
+            </div>
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label class="form-label">Employment Type *</label>
+                    {{ form.employment_type }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Education *</label>
+                    {{ form.education }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Employer / Business Name</label>
+                    {{ form.employer_name }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Number of Dependents</label>
+                    {{ form.dependents }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Monthly Income (₹) *</label>
+                    {{ form.monthly_income }}
+                    <div class="helper-text">Gross monthly income before deductions</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Co-Applicant Income (₹)</label>
+                    {{ form.co_applicant_income }}
+                    <div class="helper-text">Spouse/co-borrower income if applicable</div>
+                </div>
+            </div>
+            <div class="grid grid-2" style="margin-top:0.5rem;">
+                <div class="form-group">
+                    <label class="form-label">Existing Monthly EMIs (₹)</label>
+                    {{ form.existing_emi }}
+                    <div class="helper-text">Total of all current loan EMIs</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Number of Existing Loans</label>
+                    {{ form.existing_loans }}
+                </div>
+            </div>
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label class="form-label">Marital Status</label>
+                    <div class="check-group">
+                        {{ form.married }}
+                        <span style="font-size:0.875rem;">Married</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Credit History</label>
+                    <div class="check-group">
+                        {{ form.credit_history }}
+                        <span style="font-size:0.875rem;">No loan defaults / clear repayment history</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="display:flex; gap:1rem; justify-content:flex-end;">
+            <a href="{% url 'dashboard' %}" class="btn btn-outline">Cancel</a>
+            <button type="submit" class="btn btn-primary btn-lg">
+                💾 Save Profile
+            </button>
+        </div>
+    </form>
+</div>
+</div>
+
+<script>
+const panInput = document.querySelector('.pan-input');
+const panStatus = document.getElementById('panStatus');
+
+panInput.addEventListener('input', async function() {
+    const pan = this.value.toUpperCase();
+    this.value = pan;
+    if (pan.length === 10) {
+        try {
+            const resp = await fetch(`/api/pan/verify/?pan=${pan}`);
+            const data = await resp.json();
+            if (data.valid) {
+                panStatus.innerHTML = `<span>✅</span> ${data.message}`;
+                panStatus.className = 'pan-status valid';
+            } else {
+                panStatus.innerHTML = `<span>❌</span> ${data.message}`;
+                panStatus.className = 'pan-status invalid';
+            }
+        } catch(e) {
+            panStatus.innerHTML = '';
+        }
+    } else {
+        panStatus.innerHTML = '';
+    }
+});
+</script>
+{% endblock %}

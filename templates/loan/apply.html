@@ -1,0 +1,295 @@
+{% extends 'base.html' %}
+{% block title %}Apply for Loan — CreditAI Pro{% endblock %}
+{% block content %}
+<style>
+    .loan-type-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-bottom: 1.5rem;
+    }
+    .loan-type-card {
+        background: var(--bg2);
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        padding: 1.1rem 0.75rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .loan-type-card:hover, .loan-type-card.selected {
+        border-color: var(--accent);
+        background: rgba(0,212,255,0.06);
+    }
+    .loan-type-card .lt-icon { font-size: 1.8rem; display: block; margin-bottom: 6px; }
+    .loan-type-card .lt-name { font-size: 0.75rem; font-weight: 700; color: var(--text); }
+    .loan-type-card .lt-rate { font-size: 0.65rem; color: var(--text2); margin-top: 2px; }
+    .loan-type-card.selected .lt-name { color: var(--accent); }
+
+    .emi-calculator {
+        background: linear-gradient(135deg, rgba(0,212,255,0.06), rgba(0,229,160,0.04));
+        border: 1px solid rgba(0,212,255,0.2);
+        border-radius: 12px;
+        padding: 1.25rem;
+    }
+    .emi-result {
+        display: grid;
+        grid-template-columns: repeat(3,1fr);
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    .emi-item-label { font-size: 0.68rem; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; }
+    .emi-item-val { font-size: 1.2rem; font-weight: 800; margin-top: 4px; }
+
+    .eligibility-checklist {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.25rem;
+    }
+    .check-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(30,45,74,0.5); }
+    .check-item:last-child { border-bottom: none; }
+    .check-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .check-dot.pass { background: var(--green); }
+    .check-dot.fail { background: var(--red); }
+    .check-dot.warn { background: var(--yellow); }
+
+    .ai-notice {
+        background: rgba(0,229,160,0.06);
+        border: 1px solid rgba(0,229,160,0.2);
+        border-radius: 10px;
+        padding: 1rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 0.82rem;
+        color: var(--text2);
+        margin-bottom: 1.5rem;
+    }
+    .error-msg { color: var(--red); font-size: 0.78rem; margin-top: 4px; }
+    @media(max-width:768px) { .loan-type-grid { grid-template-columns: repeat(2,1fr); } }
+</style>
+
+<div class="page">
+<div class="container" style="max-width:1000px;">
+    <div class="section-header">
+        <div>
+            <h1 class="section-title">📋 Apply for a Loan</h1>
+            <p class="section-subtitle">AI-powered instant assessment — Decision in under 3 seconds</p>
+        </div>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline">← Dashboard</a>
+    </div>
+
+    <div class="ai-notice">
+        <span style="font-size:1.5rem;">🤖</span>
+        <div>
+            <strong style="color:var(--green);">AI Engine Ready</strong><br>
+            Our AI analyzes 16+ factors like PAN, bank data, income, and credit history to give a quick and clear decision.
+        </div>
+    </div>
+
+    <div class="grid" style="grid-template-columns:2fr 1fr;gap:1.5rem;">
+        <!-- Form -->
+        <div>
+            <form method="POST" id="loanForm">
+                {% csrf_token %}
+
+                <!-- Loan Type -->
+                <div class="card mb-2">
+                    <div class="card-header">
+                        <div class="card-title">🏷️ Select Loan Type</div>
+                    </div>
+                    <div class="loan-type-grid" id="loanTypeGrid">
+                        <div class="loan-type-card" data-value="home" onclick="selectLoan(this)">
+                            <span class="lt-icon">🏠</span>
+                            <div class="lt-name">Home Loan</div>
+                            <div class="lt-rate">From 8.5% p.a.</div>
+                        </div>
+                        <div class="loan-type-card" data-value="personal" onclick="selectLoan(this)">
+                            <span class="lt-icon">👤</span>
+                            <div class="lt-name">Personal Loan</div>
+                            <div class="lt-rate">From 12.5% p.a.</div>
+                        </div>
+                        <div class="loan-type-card" data-value="auto" onclick="selectLoan(this)">
+                            <span class="lt-icon">🚗</span>
+                            <div class="lt-name">Auto Loan</div>
+                            <div class="lt-rate">From 9.5% p.a.</div>
+                        </div>
+                        <div class="loan-type-card" data-value="education" onclick="selectLoan(this)">
+                            <span class="lt-icon">🎓</span>
+                            <div class="lt-name">Education Loan</div>
+                            <div class="lt-rate">From 10.0% p.a.</div>
+                        </div>
+                        <div class="loan-type-card" data-value="business" onclick="selectLoan(this)">
+                            <span class="lt-icon">💼</span>
+                            <div class="lt-name">Business Loan</div>
+                            <div class="lt-rate">From 11.0% p.a.</div>
+                        </div>
+                        <div class="loan-type-card" data-value="gold" onclick="selectLoan(this)">
+                            <span class="lt-icon">🥇</span>
+                            <div class="lt-name">Gold Loan</div>
+                            <div class="lt-rate">From 8.0% p.a.</div>
+                        </div>
+                        <div class="loan-type-card" data-value="lap" onclick="selectLoan(this)">
+                            <span class="lt-icon">🏗️</span>
+                            <div class="lt-name">Loan vs Property</div>
+                            <div class="lt-rate">From 9.0% p.a.</div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Loan Type *</label>
+                        {{ form.loan_type }}
+                        {% if form.loan_type.errors %}<div class="error-msg">{{ form.loan_type.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <!-- Loan Details -->
+                <div class="card mb-2">
+                    <div class="card-header">
+                        <div class="card-title">💰 Loan Details</div>
+                    </div>
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Loan Amount Requested (₹) *</label>
+                            {{ form.loan_amount_requested }}
+                            {% if form.loan_amount_requested.errors %}<div class="error-msg">{{ form.loan_amount_requested.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Repayment Tenure *</label>
+                            {{ form.tenure_years }}
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Disbursement Bank Account *</label>
+                            {{ form.bank_account }}
+                            {% if form.bank_account.errors %}<div class="error-msg">{{ form.bank_account.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Purpose of Loan</label>
+                        {{ form.purpose }}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-success btn-lg" style="width:100%;justify-content:center;">
+                    🤖 Submit for AI Analysis
+                </button>
+                <p style="text-align:center;font-size:0.75rem;color:var(--text2);margin-top:10px;">
+                    By submitting, you agree to AI credit analysis using your profile and bank data.                </p>
+            </form>
+        </div>
+
+        <!-- Sidebar -->
+        <div>
+            <!-- EMI Calculator -->
+            <div class="emi-calculator mb-2">
+                <div style="font-size:0.875rem;font-weight:700;margin-bottom:0.5rem;">🧮 EMI Calculator</div>
+                <div class="emi-result">
+                    <div>
+                        <div class="emi-item-label">Monthly EMI</div>
+                        <div class="emi-item-val text-accent" id="calcEmi">₹—</div>
+                    </div>
+                    <div>
+                        <div class="emi-item-label">Interest Rate</div>
+                        <div class="emi-item-val" id="calcRate" style="color:var(--yellow);">—%</div>
+                    </div>
+                    <div>
+                        <div class="emi-item-label">Total Amount</div>
+                        <div class="emi-item-val text-green" id="calcTotal">₹—</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Eligibility Check -->
+            <div class="eligibility-checklist mb-2">
+                <div style="font-size:0.875rem;font-weight:700;margin-bottom:1rem;">✅ Quick Eligibility</div>
+                <div class="check-item">
+                    <div class="check-dot {% if profile.pan_verified %}pass{% else %}fail{% endif %}"></div>
+                    <span class="text-sm">PAN Verified</span>
+                    {% if profile.pan_verified %}<span class="badge badge-success" style="margin-left:auto;font-size:0.65rem;">✓</span>{% endif %}
+                </div>
+                <div class="check-item">
+                    <div class="check-dot {% if profile.credit_history %}pass{% else %}fail{% endif %}"></div>
+                    <span class="text-sm">Clean Credit History</span>
+                </div>
+                <div class="check-item">
+                    <div class="check-dot {% if profile.monthly_income >= 25000 %}pass{% elif profile.monthly_income >= 15000 %}warn{% else %}fail{% endif %}"></div>
+                    <span class="text-sm">Income: ₹{{ profile.monthly_income|floatformat:0 }}/mo</span>
+                </div>
+                <div class="check-item">
+                    <div class="check-dot {% if profile.employment_type != 'unemployed' %}pass{% else %}fail{% endif %}"></div>
+                    <span class="text-sm">{{ profile.get_employment_type_display }}</span>
+                </div>
+                <div class="check-item">
+                    <div class="check-dot pass"></div>
+                    <span class="text-sm">Bank Account Linked</span>
+                </div>
+            </div>
+
+            <!-- Profile Summary -->
+            <div class="card">
+                <div class="card-header"><div class="card-title">👤 Your Profile</div></div>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                    <div class="flex-between">
+                        <span class="text-sm text-muted">PAN</span>
+                        <span class="font-mono text-accent" style="font-size:0.8rem;">{{ profile.pan_number }}</span>
+                    </div>
+                    <div class="flex-between">
+                        <span class="text-sm text-muted">Age</span>
+                        <span class="font-bold">{{ profile.age }} yrs</span>
+                    </div>
+                    <div class="flex-between">
+                        <span class="text-sm text-muted">Income</span>
+                        <span class="font-bold text-green">₹{{ profile.monthly_income|floatformat:0 }}/mo</span>
+                    </div>
+                    <div class="flex-between">
+                        <span class="text-sm text-muted">Existing EMI</span>
+                        <span class="font-bold">₹{{ profile.existing_emi|floatformat:0 }}/mo</span>
+                    </div>
+                    <div class="flex-between">
+                        <span class="text-sm text-muted">Education</span>
+                        <span class="font-bold">{{ profile.get_education_display }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<script>
+const rates = { home:8.5, personal:12.5, auto:9.5, education:10.0, business:11.0, gold:8.0, lap:9.0 };
+
+function selectLoan(el) {
+    document.querySelectorAll('.loan-type-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    document.querySelector('[name="loan_type"]').value = el.dataset.value;
+    calcEMI();
+}
+
+function calcEMI() {
+    const amount = parseFloat(document.querySelector('[name="loan_amount_requested"]').value) || 0;
+    const tenure = parseInt(document.querySelector('[name="tenure_years"]').value) || 1;
+    const loanType = document.querySelector('[name="loan_type"]').value;
+    const rate = rates[loanType] || 11;
+    const r = rate / (12 * 100);
+    const n = tenure * 12;
+    if (amount > 0 && n > 0) {
+        const emi = amount * r * Math.pow(1+r,n) / (Math.pow(1+r,n)-1);
+        const total = emi * n;
+        document.getElementById('calcEmi').textContent = '₹' + Math.round(emi).toLocaleString('en-IN');
+        document.getElementById('calcRate').textContent = rate + '%';
+        document.getElementById('calcTotal').textContent = '₹' + Math.round(total).toLocaleString('en-IN');
+    }
+}
+
+document.querySelector('[name="loan_amount_requested"]').addEventListener('input', calcEMI);
+document.querySelector('[name="tenure_years"]').addEventListener('change', calcEMI);
+document.querySelector('[name="loan_type"]').addEventListener('change', function() {
+    const val = this.value;
+    document.querySelectorAll('.loan-type-card').forEach(c => {
+        c.classList.toggle('selected', c.dataset.value === val);
+    });
+    calcEMI();
+});
+</script>
+{% endblock %}

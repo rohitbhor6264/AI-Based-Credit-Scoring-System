@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% block title %}CreditAI Pro — Intelligent Loan Scoring Platform{% endblock %}
+{% block content %}
+<style>
+    .hero {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 4rem 1.5rem;
+        position: relative;
+        overflow: hidden;
+    }
+    .hero::before {
+        content: '';
+        position: absolute; inset: 0;
+        background:
+            radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0,212,255,0.12) 0%, transparent 70%),
+            radial-gradient(ellipse 60% 40% at 80% 80%, rgba(0,229,160,0.06) 0%, transparent 60%);
+        pointer-events: none;
+    }
+    .hero-badge {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: rgba(0,212,255,0.08);
+        border: 1px solid rgba(0,212,255,0.25);
+        color: var(--accent);
+        padding: 6px 16px; border-radius: 20px;
+        font-size: 0.8rem; font-weight: 600;
+        letter-spacing: 0.06em; margin-bottom: 2rem;
+    }
+    .hero-title {
+        font-family: var(--font-display);
+        font-size: clamp(2.5rem, 6vw, 4.5rem);
+        font-weight: 800;
+        line-height: 1.1;
+        margin-bottom: 1.5rem;
+        max-width: 800px;
+    }
+    .hero-title span {
+        background: linear-gradient(135deg, var(--accent), var(--green));
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-desc {
+        font-size: 1.1rem;
+        color: var(--text2);
+        max-width: 580px;
+        margin: 0 auto 2.5rem;
+        line-height: 1.7;
+    }
+    .hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 4rem; }
+    .hero-stats {
+        display: flex; gap: 3rem; justify-content: center; flex-wrap: wrap;
+        padding: 2rem 3rem;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        margin-bottom: 5rem;
+    }
+    .hero-stat-val { font-size: 2rem; font-weight: 700; color: var(--accent); }
+    .hero-stat-lbl { font-size: 0.78rem; color: var(--text2); margin-top: 4px; }
+    .features {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+        max-width: 1000px;
+        width: 100%;
+    }
+    .feature-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1.75rem;
+        text-align: left;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .feature-card:hover { border-color: var(--border2); box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+    .feature-icon { font-size: 2rem; margin-bottom: 1rem; }
+    .feature-title { font-weight: 700; margin-bottom: 6px; }
+    .feature-desc { font-size: 0.85rem; color: var(--text2); line-height: 1.6; }
+    @media (max-width: 768px) { .features { grid-template-columns: 1fr; } .hero-stats { gap: 2rem; } }
+</style>
+<div class="hero">
+    <div class="hero-badge">🤖 Smart AI • Bank-Level Security • RBI Approved</div>
+    <h1 class="hero-title">
+        AI Based Credit Scoring<br>
+        <span>Powered by AI</span>
+    </h1>
+    <p class="hero-desc">
+        Get quick and accurate loan eligibility using AI, with PAN verification, multi-bank analysis, and clear decisions.
+    </p>
+    <div class="hero-actions">
+        <a href="{% url 'register' %}" class="btn btn-primary btn-lg">Create Account</a>
+        <a href="{% url 'login' %}" class="btn btn-outline btn-lg">Sign In</a>
+    </div>
+    <div class="hero-stats">
+        <div>
+            <div class="hero-stat-val">98.2%</div>
+            <div class="hero-stat-lbl">AI Accuracy Rate</div>
+        </div>
+        <div>
+            <div class="hero-stat-val">&lt;3s</div>
+            <div class="hero-stat-lbl">Instant Processing</div>
+        </div>
+        <div>
+            <div class="hero-stat-val">12+</div>
+            <div class="hero-stat-lbl">Banks Supported</div>
+        </div>
+        <div>
+            <div class="hero-stat-val">CIBIL</div>
+            <div class="hero-stat-lbl">Score Aligned</div>
+        </div>
+    </div>
+    <div class="features">
+        <div class="feature-card">
+            <div class="feature-icon">🪪</div>
+            <div class="feature-title">PAN-Based KYC</div>
+            <div class="feature-desc">Quick PAN verification with automatic type detection. Link all your bank accounts to one verified identity.</div>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🏛️</div>
+            <div class="feature-title">Multi-Bank Analysis</div>
+            <div class="feature-desc">Combine data from 12+ Indian banks. Track average balance, EMI history, and cheque bounces.</div>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🧠</div>
+            <div class="feature-title">ML Credit Scoring</div>
+            <div class="feature-desc">AI model using 16+ factors. Gives a CIBIL-style score (300–900) with clear explanations.</div>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <div class="feature-title">DTI & Risk Analysis</div>
+            <div class="feature-desc">Debt-to-Income ratio, risk categorization (Low/Medium/High), and EMI affordability assessment.</div>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <div class="feature-title">Instant Decisions</div>
+            <div class="feature-desc">Automatic approve, reject, or conditional decisions with full records and officer override option.</div>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📈</div>
+            <div class="feature-title">Score History</div>
+            <div class="feature-desc">Track your credit score over time and see what helps or hurts it with simple tips.</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

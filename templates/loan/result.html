@@ -1,0 +1,439 @@
+{% extends 'base.html' %}
+{% block title %}Loan Decision — CreditAI Pro{% endblock %}
+{% block content %}
+<style>
+    .result-hero {
+        text-align: center;
+        padding: 2.5rem 1rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+    .result-hero.approved {
+        background: linear-gradient(135deg, rgba(0,229,160,0.1), rgba(0,212,255,0.06));
+        border: 1px solid rgba(0,229,160,0.3);
+    }
+    .result-hero.rejected {
+        background: linear-gradient(135deg, rgba(255,68,102,0.1), rgba(255,68,102,0.04));
+        border: 1px solid rgba(255,68,102,0.3);
+    }
+    .result-hero.conditional {
+        background: linear-gradient(135deg, rgba(255,215,0,0.08), rgba(255,140,66,0.05));
+        border: 1px solid rgba(255,215,0,0.3);
+    }
+    .result-icon { font-size: 4rem; margin-bottom: 1rem; animation: bounceIn 0.6s ease; }
+    .result-title { font-family: var(--font-display); font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .result-sub { font-size: 1rem; color: var(--text2); }
+
+    @keyframes bounceIn {
+        0% { transform: scale(0); opacity: 0; }
+        60% { transform: scale(1.1); }
+        100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Score Gauge */
+    .gauge-wrap { position: relative; display: inline-block; }
+    .gauge-wrap svg { display: block; }
+    .gauge-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -40%); text-align: center; }
+    .gauge-score { font-size: 2.5rem; font-weight: 900; font-family: var(--font-mono); line-height: 1; }
+    .gauge-label { font-size: 0.7rem; color: var(--text2); text-transform: uppercase; letter-spacing: 0.08em; }
+
+    /* Feature Importance */
+    .fi-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .fi-name { width: 160px; font-size: 0.78rem; color: var(--text2); flex-shrink: 0; }
+    .fi-bar-bg { flex: 1; height: 8px; background: var(--bg2); border-radius: 4px; overflow: hidden; }
+    .fi-bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent), var(--green)); transition: width 1.2s ease; }
+    .fi-pct { width: 36px; font-size: 0.75rem; font-weight: 700; color: var(--accent); text-align: right; flex-shrink: 0; }
+
+    /* Component Scores */
+    .comp-score-row { padding: 12px 0; border-bottom: 1px solid rgba(30,45,74,0.5); }
+    .comp-score-row:last-child { border-bottom: none; }
+    .comp-name { font-size: 0.82rem; font-weight: 600; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .comp-pct { font-family: var(--font-mono); color: var(--accent); }
+
+    /* Factor Pills */
+    .factor-pill {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 6px 14px; border-radius: 20px;
+        font-size: 0.78rem; font-weight: 500;
+        margin: 4px; border: 1px solid;
+    }
+    .factor-pill.pos { background: rgba(0,229,160,0.1); color: var(--green); border-color: rgba(0,229,160,0.3); }
+    .factor-pill.neg { background: rgba(255,68,102,0.1); color: var(--red); border-color: rgba(255,68,102,0.3); }
+
+    .detail-table td:first-child { color: var(--text2); width: 45%; font-size: 0.82rem; }
+    .detail-table td:last-child { font-weight: 600; text-align: right; }
+
+    .prob-meter {
+        height: 12px;
+        border-radius: 6px;
+        background: linear-gradient(90deg, #ff4466 0%, #ffd700 50%, #00e5a0 100%);
+        position: relative;
+        margin: 10px 0;
+    }
+    .prob-needle {
+        position: absolute;
+        top: -4px;
+        width: 20px; height: 20px;
+        background: white;
+        border-radius: 50%;
+        border: 3px solid var(--bg);
+        transform: translateX(-50%);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        transition: left 1.5s ease;
+    }
+    .risk-badge {
+        display: inline-block;
+        padding: 4px 14px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+    }
+</style>
+
+<div class="page">
+<div class="container" style="max-width:1100px;">
+
+    <!-- Result Hero -->
+    <div class="result-hero {% if application.status == 'approved' %}approved{% elif application.status == 'rejected' %}rejected{% else %}conditional{% endif %}">
+        <div class="result-icon">
+            {% if application.status == 'approved' %}✅
+            {% elif application.status == 'rejected' %}❌
+            {% else %}⚡{% endif %}
+        </div>
+        <div class="result-title" style="color:{% if application.status == 'approved' %}var(--green){% elif application.status == 'rejected' %}var(--red){% else %}var(--yellow){% endif %}">
+            {% if application.status == 'approved' %}Loan Approved!
+            {% elif application.status == 'rejected' %}Application Rejected
+            {% else %}Conditionally Approved{% endif %}
+        </div>
+        <div class="result-sub">
+            {% if application.status == 'approved' %}
+                Congratulations! Your loan of <strong>₹{{ application.loan_amount_approved|floatformat:0 }}</strong> has been approved.
+            {% elif application.status == 'rejected' %}
+                We're unable to approve this loan at this time. See details below.
+            {% else %}
+                Approved for ₹{{ application.loan_amount_approved|floatformat:0 }} subject to document verification.
+            {% endif %}
+        </div>
+        <div style="margin-top:1rem; font-size:0.78rem; color:var(--text2);">
+            Application ID: <span class="font-mono" style="color:var(--accent);">{{ application.application_id }}</span>
+        </div>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1fr 2fr;gap:1.5rem;">
+
+        <!-- Left Sidebar -->
+        <div>
+            <!-- Credit Score Gauge -->
+            <div class="card mb-2" style="text-align:center;">
+                <div class="card-header" style="justify-content:center;border:none;margin-bottom:0;padding-bottom:0;">
+                    <div class="card-title">🎯 AI Credit Score</div>
+                </div>
+                <div style="padding:1.25rem 0;">
+                    <div class="gauge-wrap">
+                        <svg width="200" height="200" viewBox="0 0 200 200">
+                            <!-- Track -->
+                            <circle cx="100" cy="100" r="80" fill="none" stroke="var(--border)" stroke-width="14"/>
+                            <!-- Score arc -->
+                            {% if application.credit_score %}
+                            <circle cx="100" cy="100" r="80" fill="none"
+                                stroke="{% if application.credit_score >= 750 %}#00e5a0{% elif application.credit_score >= 650 %}#ffd700{% elif application.credit_score >= 550 %}#ff8c42{% else %}#ff4466{% endif %}"
+                                stroke-width="14"
+                                stroke-linecap="round"
+                                transform="rotate(-90 100 100)"
+                                stroke-dasharray="{{ application.credit_score }} 900"
+                                stroke-dashoffset="0"
+                                style="transition:stroke-dasharray 2s ease;"/>
+                            <!-- Tick marks at 300, 550, 700, 750, 900 -->
+                            {% endif %}
+                        </svg>
+                        <div class="gauge-center">
+                            <div class="gauge-score" style="color:{% if application.credit_score >= 750 %}var(--green){% elif application.credit_score >= 650 %}var(--yellow){% elif application.credit_score >= 550 %}var(--orange){% else %}var(--red){% endif %}">
+                                {{ application.credit_score|default:"—" }}
+                            </div>
+                            <div class="gauge-label">CIBIL Score</div>
+                        </div>
+                    </div>
+
+                    {% if application.credit_score %}
+                    <div style="margin-top:0.5rem;">
+                        {% if application.credit_score >= 750 %}
+                            <span class="risk-badge" style="background:rgba(0,229,160,0.15);color:var(--green);">🟢 EXCELLENT</span>
+                        {% elif application.credit_score >= 700 %}
+                            <span class="risk-badge" style="background:rgba(0,212,255,0.15);color:var(--accent);">🔵 GOOD</span>
+                        {% elif application.credit_score >= 650 %}
+                            <span class="risk-badge" style="background:rgba(255,215,0,0.15);color:var(--yellow);">🟡 FAIR</span>
+                        {% elif application.credit_score >= 550 %}
+                            <span class="risk-badge" style="background:rgba(255,140,66,0.15);color:var(--orange);">🟠 BELOW AVERAGE</span>
+                        {% else %}
+                            <span class="risk-badge" style="background:rgba(255,68,102,0.15);color:var(--red);">🔴 POOR</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <div style="display:flex;justify-content:space-between;margin-top:1rem;font-size:0.7rem;color:var(--text2);">
+                        <span>300 Poor</span><span>550</span><span>700</span><span>900 Excellent</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Approval Probability -->
+            <div class="card mb-2">
+                <div class="card-header">
+                    <div class="card-title">📊 Approval Probability</div>
+                </div>
+                {% if application.ai_approval_probability %}
+                <div>
+                    <div style="font-size:2rem;font-weight:800;text-align:center;margin-bottom:10px;
+                        color:{% if application.ai_approval_probability >= 0.7 %}var(--green){% elif application.ai_approval_probability >= 0.5 %}var(--yellow){% else %}var(--red){% endif %}">
+                        {{ application.ai_approval_probability|floatformat:1 }}%
+                        <span style="font-size:0.9rem;color:var(--text2);font-weight:400;">/ 100%</span>
+                    </div>
+                    <div class="prob-meter">
+                        <div class="prob-needle" id="probNeedle" style="left:{{ application.ai_approval_probability|floatformat:0 }}%;"></div>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;font-size:0.68rem;color:var(--text2);margin-top:4px;">
+                        <span>Low</span><span>Medium</span><span>High</span>
+                    </div>
+                    <div style="margin-top:1rem;">
+                        <div class="flex-between text-sm">
+                            <span class="text-muted">Risk Category</span>
+                            <span class="risk-badge" style="
+                                {% if application.risk_category == 'LOW' %}background:rgba(0,229,160,0.15);color:var(--green);
+                                {% elif application.risk_category == 'MEDIUM' %}background:rgba(255,215,0,0.15);color:var(--yellow);
+                                {% elif application.risk_category == 'HIGH' %}background:rgba(255,140,66,0.15);color:var(--orange);
+                                {% else %}background:rgba(255,68,102,0.15);color:var(--red);{% endif %}">
+                                {{ application.risk_category }}
+                            </span>
+                        </div>
+                        {% if application.dti_ratio %}
+                        <div class="flex-between text-sm" style="margin-top:8px;">
+                            <span class="text-muted">DTI Ratio</span>
+                            <span class="font-bold {% if application.dti_ratio > 50 %}text-red{% elif application.dti_ratio > 40 %}text-yellow{% else %}text-green{% endif %}">
+                                {{ application.dti_ratio }}%
+                            </span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Loan Details -->
+            <div class="card">
+                <div class="card-header"><div class="card-title">📋 Loan Summary</div></div>
+                <table class="detail-table" style="width:100%;font-size:0.82rem;">
+                    <tr><td style="padding:8px 0;color:var(--text2);">Loan Type</td><td style="text-align:right;font-weight:600;">{{ application.get_loan_type_display }}</td></tr>
+                    <tr><td style="padding:8px 0;color:var(--text2);">Applied Amount</td><td style="text-align:right;font-weight:600;">₹{{ application.loan_amount_requested|floatformat:0 }}</td></tr>
+                    {% if application.loan_amount_approved %}
+                    <tr><td style="padding:8px 0;color:var(--text2);">Approved Amount</td><td style="text-align:right;font-weight:700;color:var(--green);">₹{{ application.loan_amount_approved|floatformat:0 }}</td></tr>
+                    {% endif %}
+                    <tr><td style="padding:8px 0;color:var(--text2);">Tenure</td><td style="text-align:right;font-weight:600;">{{ application.tenure_years }} Years</td></tr>
+                    {% if application.interest_rate %}
+                    <tr><td style="padding:8px 0;color:var(--text2);">Interest Rate</td><td style="text-align:right;font-weight:600;">{{ application.interest_rate }}% p.a.</td></tr>
+                    {% endif %}
+                    {% if application.emi_estimated %}
+                    <tr><td style="padding:8px 0;color:var(--text2);">Est. Monthly EMI</td><td style="text-align:right;font-weight:700;color:var(--accent);">₹{{ application.emi_estimated|floatformat:0 }}</td></tr>
+                    {% endif %}
+                    <tr><td style="padding:8px 0;color:var(--text2);">Applied On</td><td style="text-align:right;font-weight:600;">{{ application.applied_at|date:"d M Y, H:i" }}</td></tr>
+                    <tr><td style="padding:8px 0;color:var(--text2);">Processed</td><td style="text-align:right;font-weight:600;">{{ application.reviewed_at|date:"d M Y, H:i" }}</td></tr>
+                </table>
+                {% if application.status == 'rejected' and application.rejection_reason %}
+                <div style="margin-top:1rem;padding:10px 14px;background:rgba(255,68,102,0.08);border:1px solid rgba(255,68,102,0.25);border-radius:8px;">
+                    <div style="font-size:0.75rem;font-weight:700;color:var(--red);margin-bottom:4px;">REJECTION REASON</div>
+                    <div style="font-size:0.8rem;color:var(--text2);">{{ application.rejection_reason }}</div>
+                </div>
+                {% endif %}
+                {% if application.conditions %}
+                <div style="margin-top:1rem;padding:10px 14px;background:rgba(255,215,0,0.06);border:1px solid rgba(255,215,0,0.2);border-radius:8px;">
+                    <div style="font-size:0.75rem;font-weight:700;color:var(--yellow);margin-bottom:4px;">CONDITIONS</div>
+                    <div style="font-size:0.8rem;color:var(--text2);">{{ application.conditions }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right: AI Details -->
+        <div>
+            <!-- Positive Factors -->
+            {% if ai_log %}
+            <div class="card mb-2">
+                <div class="card-header">
+                    <div class="card-title">✅ Positive Factors</div>
+                    <span class="badge badge-success">Helps your score</span>
+                </div>
+                <div style="flex-wrap:wrap;display:flex;">
+                    {% for score_item in application.customer.score_history.all %}
+                        {% if forloop.first %}
+                            {% for f in score_item.factors_positive %}
+                            <div class="factor-pill pos">✓ {{ f }}</div>
+                            {% empty %}
+                            <div style="color:var(--text2);font-size:0.82rem;">No positive factors recorded.</div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Negative Factors -->
+            <div class="card mb-2">
+                <div class="card-header">
+                    <div class="card-title">⚠️ Areas of Concern</div>
+                    <span class="badge badge-danger">Affects your score</span>
+                </div>
+                <div style="flex-wrap:wrap;display:flex;">
+                    {% for score_item in application.customer.score_history.all %}
+                        {% if forloop.first %}
+                            {% for f in score_item.factors_negative %}
+                            <div class="factor-pill neg">✗ {{ f }}</div>
+                            {% empty %}
+                            <div class="factor-pill pos">✓ No negative factors detected!</div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- AI Component Scores -->
+            <div class="card mb-2">
+                <div class="card-header">
+                    <div class="card-title">🧠 AI Component Analysis</div>
+                    <span style="font-size:0.72rem;color:var(--text2);">Model: {{ ai_log.model_version }} • {{ ai_log.processing_time_ms }}ms</span>
+                </div>
+
+                {% with scores=ai_log.input_features %}
+                <div class="comp-score-row">
+                    <div class="comp-name">
+                        <span>📜 Payment History</span>
+                        <span class="comp-pct">Weight: 35%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" style="width:{% if application.customer.credit_history %}85{% else %}25{% endif %}%;background:{% if application.customer.credit_history %}var(--green){% else %}var(--red){% endif %};"></div>
+                    </div>
+                    <div style="font-size:0.72rem;color:var(--text2);margin-top:4px;">
+                        {{ application.customer.credit_history|yesno:"Clean credit record,Default/issues found" }}
+                    </div>
+                </div>
+
+                <div class="comp-score-row">
+                    <div class="comp-name">
+                        <span>💰 Income & DTI</span>
+                        <span class="comp-pct">Weight: 30%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" style="width:{% if application.dti_ratio <= 30 %}90{% elif application.dti_ratio <= 40 %}70{% elif application.dti_ratio <= 50 %}50{% else %}20{% endif %}%;background:var(--accent);"></div>
+                    </div>
+                    <div style="font-size:0.72rem;color:var(--text2);margin-top:4px;">
+                        DTI: {{ application.dti_ratio }}% | Monthly Income: ₹{{ application.customer.monthly_income|floatformat:0 }}
+                    </div>
+                </div>
+
+                <div class="comp-score-row">
+                    <div class="comp-name">
+                        <span>💼 Employment Stability</span>
+                        <span class="comp-pct">Weight: 15%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" style="width:{% if application.customer.employment_type == 'salaried' %}88{% elif application.customer.employment_type == 'business' %}75{% elif application.customer.employment_type == 'self_employed' %}65{% else %}40{% endif %}%;background:var(--yellow);"></div>
+                    </div>
+                    <div style="font-size:0.72rem;color:var(--text2);margin-top:4px;">
+                        {{ application.customer.get_employment_type_display }} • {{ application.customer.get_education_display }}
+                    </div>
+                </div>
+
+                <div class="comp-score-row">
+                    <div class="comp-name">
+                        <span>🏦 Asset Quality</span>
+                        <span class="comp-pct">Weight: 10%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" style="width:60%;background:var(--orange);"></div>
+                    </div>
+                    <div style="font-size:0.72rem;color:var(--text2);margin-top:4px;">
+                        Bank balance & property area assessment
+                    </div>
+                </div>
+
+                <div class="comp-score-row">
+                    <div class="comp-name">
+                        <span>👤 Demographics</span>
+                        <span class="comp-pct">Weight: 10%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" style="width:{% if application.customer.age >= 25 and application.customer.age <= 45 %}85{% elif application.customer.age >= 21 %}70{% else %}50{% endif %}%;background:var(--green);"></div>
+                    </div>
+                    <div style="font-size:0.72rem;color:var(--text2);margin-top:4px;">
+                        Age: {{ application.customer.age }} yrs • {{ application.customer.get_property_area_display }} area
+                    </div>
+                </div>
+                {% endwith %}
+            </div>
+
+            <!-- Feature Importance -->
+            <div class="card mb-2">
+                <div class="card-header">
+                    <div class="card-title">📊 Feature Importance (Model Weights)</div>
+                </div>
+                {% for feature, importance in ai_log.feature_importance.items %}
+                <div class="fi-bar-row">
+                    <div class="fi-name">{{ feature|title|cut:"_" }}</div>
+                    <div class="fi-bar-bg">
+                        <div class="fi-bar-fill" style="width:{{ importance|floatformat:2 }}00%;"></div>
+                    </div>
+                    <div class="fi-pct">{{ importance|floatformat:0 }}%</div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Actions -->
+            <div class="card">
+                <div class="card-header"><div class="card-title">🔧 Next Steps</div></div>
+                <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+                    <a href="{% url 'apply_loan' %}" class="btn btn-primary">+ New Application</a>
+                    <a href="{% url 'credit_report' %}" class="btn btn-outline">📈 Credit Report</a>
+                    <a href="{% url 'loan_history' %}" class="btn btn-outline">📁 All Loans</a>
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline">🏠 Dashboard</a>
+                </div>
+                {% if application.status == 'rejected' %}
+                <div style="margin-top:1.25rem;padding:1rem;background:rgba(0,212,255,0.06);border:1px solid rgba(0,212,255,0.2);border-radius:8px;">
+                    <div style="font-weight:700;margin-bottom:6px;">💡 How to Improve Your Score</div>
+                    <ul style="color:var(--text2);font-size:0.82rem;padding-left:1.25rem;line-height:2;">
+                        <li>Clear any existing loan defaults</li>
+                        <li>Reduce your Debt-to-Income ratio below 40%</li>
+                        <li>Maintain higher average bank balance</li>
+                        <li>Avoid cheque/ECS bounces</li>
+                        <li>Apply after 6 months of improved financial behaviour</li>
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<script>
+// Animate the probability needle on load
+window.addEventListener('load', () => {
+    const needle = document.getElementById('probNeedle');
+    if (needle) {
+        needle.style.left = needle.style.left; // trigger transition
+    }
+    // Animate score arcs
+    document.querySelectorAll('circle[stroke-dasharray]').forEach(c => {
+        const target = c.getAttribute('stroke-dasharray');
+        c.setAttribute('stroke-dasharray', '0 900');
+        setTimeout(() => c.setAttribute('stroke-dasharray', target), 200);
+    });
+    // Animate progress bars
+    document.querySelectorAll('.progress-bar, .fi-bar-fill').forEach(b => {
+        const w = b.style.width;
+        b.style.width = '0';
+        setTimeout(() => b.style.width = w, 300);
+    });
+});
+</script>
+{% endblock %}

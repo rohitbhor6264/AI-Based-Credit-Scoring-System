@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block title %}Loan History — CreditAI Pro{% endblock %}
+{% block content %}
+<div class="page">
+<div class="container">
+    <div class="section-header">
+        <div>
+            <h1 class="section-title">📁 Loan Application History</h1>
+            <p class="section-subtitle">All loan applications for {{ profile.full_name }}</p>
+        </div>
+        <a href="{% url 'apply_loan' %}" class="btn btn-primary">+ New Application</a>
+    </div>
+
+    {% if applications %}
+
+    <!-- Summary Stats -->
+    <div class="grid grid-4 mb-3">
+        {% with total=applications.count %}
+        <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(0,212,255,0.1);">📋</div>
+            <div><div class="stat-value text-accent">{{ total }}</div><div class="stat-label">Total Applications</div></div>
+        </div>
+        {% endwith %}
+        <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(0,229,160,0.1);">✅</div>
+            <div>
+                <div class="stat-value text-green">{{ applications|length }}</div>
+                <div class="stat-label">Processed</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(255,215,0,0.1);">⚡</div>
+            <div>
+                <div class="stat-value" style="color:var(--yellow);">AI</div>
+                <div class="stat-label">AI Assessed</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(255,140,66,0.1);">📊</div>
+            <div>
+                <div class="stat-value" style="color:var(--orange);">CIBIL</div>
+                <div class="stat-label">Score Tracked</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Application ID</th>
+                        <th>Loan Type</th>
+                        <th>Requested</th>
+                        <th>Approved</th>
+                        <th>Credit Score</th>
+                        <th>Probability</th>
+                        <th>Risk</th>
+                        <th>EMI</th>
+                        <th>Status</th>
+                        <th>Applied</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                    <tr>
+                        <td>
+                            <span class="font-mono text-sm text-accent">#{{ app.application_id|stringformat:"s"|slice:":8"|upper }}</span>
+                        </td>
+                        <td><strong>{{ app.get_loan_type_display }}</strong></td>
+                        <td class="font-mono">₹{{ app.loan_amount_requested|floatformat:0 }}</td>
+                        <td class="font-mono">
+                            {% if app.loan_amount_approved %}
+                            <span class="text-green font-bold">₹{{ app.loan_amount_approved|floatformat:0 }}</span>
+                            {% else %}—{% endif %}
+                        </td>
+                        <td>
+                            {% if app.credit_score %}
+                            <span class="font-mono font-bold" style="font-size:1rem;color:{% if app.credit_score >= 750 %}var(--green){% elif app.credit_score >= 650 %}var(--yellow){% else %}var(--red){% endif %}">
+                                {{ app.credit_score }}
+                            </span>
+                            {% else %}—{% endif %}
+                        </td>
+                        <td>
+                            {% if app.ai_approval_probability %}
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <div style="width:60px;height:6px;background:var(--bg2);border-radius:3px;overflow:hidden;">
+                                    <div style="height:100%;width:{{ app.ai_approval_probability|floatformat:0 }}%;background:{% if app.ai_approval_probability >= 70 %}var(--green){% elif app.ai_approval_probability >= 50 %}var(--yellow){% else %}var(--red){% endif %};border-radius:3px;"></div>
+                                </div>
+                                <span class="text-sm">{{ app.ai_approval_probability|floatformat:1 }}%</span>
+                            </div>
+                            {% else %}—{% endif %}
+                        </td>
+                        <td>
+                            {% if app.risk_category %}
+                            <span style="font-size:0.72rem;font-weight:700;
+                                color:{% if app.risk_category == 'LOW' %}var(--green){% elif app.risk_category == 'MEDIUM' %}var(--yellow){% elif app.risk_category == 'HIGH' %}var(--orange){% else %}var(--red){% endif %}">
+                                {{ app.risk_category }}
+                            </span>
+                            {% else %}—{% endif %}
+                        </td>
+                        <td class="font-mono">
+                            {% if app.emi_estimated %}₹{{ app.emi_estimated|floatformat:0 }}{% else %}—{% endif %}
+                        </td>
+                        <td>
+                            {% if app.status == 'approved' %}<span class="badge badge-success">✓ Approved</span>
+                            {% elif app.status == 'rejected' %}<span class="badge badge-danger">✗ Rejected</span>
+                            {% elif app.status == 'conditional' %}<span class="badge badge-warning">⚡ Conditional</span>
+                            {% elif app.status == 'under_review' %}<span class="badge badge-info">🔍 Reviewing</span>
+                            {% else %}<span class="badge badge-secondary">⏳ Pending</span>{% endif %}
+                        </td>
+                        <td class="text-sm text-muted">{{ app.applied_at|date:"d M Y" }}</td>
+                        <td>
+                            <a href="{% url 'loan_result' app.pk %}" class="btn btn-outline" style="padding:5px 12px;font-size:0.75rem;">View →</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="card">
+        <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <div class="empty-title">No Loan Applications Yet</div>
+            <div class="empty-desc">Start your first loan application and get an instant AI credit decision.</div>
+            <a href="{% url 'apply_loan' %}" class="btn btn-primary btn-lg" style="margin-top:1rem;">Apply for a Loan</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+</div>
+{% endblock %}

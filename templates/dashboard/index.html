@@ -1,0 +1,279 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — AI Based Credit{% endblock %}
+{% block content %}
+<style>
+    .score-ring { position:relative; display:inline-flex; align-items:center; justify-content:center; }
+    .score-ring svg { transform:rotate(-90deg); }
+    .score-ring .score-text { position:absolute; text-align:center; }
+    .score-number { font-size:2.2rem; font-weight:800; font-family:var(--font-mono); }
+    .score-label { font-size:0.7rem; color:var(--text2); text-transform:uppercase; letter-spacing:0.08em; }
+    .risk-bar-wrap { margin-top:1rem; }
+    .risk-bar-labels { display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text2); margin-bottom:4px; }
+    .risk-bar { height:8px; border-radius:4px; background:linear-gradient(90deg, var(--green), var(--yellow), var(--orange), var(--red)); position:relative; }
+    .risk-needle { position:absolute; top:-4px; width:16px; height:16px; background:white; border-radius:50%; transform:translateX(-50%); border:2px solid var(--bg); }
+    .quick-actions { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:2rem; }
+    .qa-card {
+        background:var(--card); border:1px solid var(--border); border-radius:12px;
+        padding:1.25rem; text-align:center; text-decoration:none;
+        transition:all 0.2s; cursor:pointer;
+    }
+    .qa-card:hover { border-color:var(--border2); transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,0.3); }
+    .qa-icon { font-size:1.75rem; margin-bottom:8px; }
+    .qa-title { font-size:0.8rem; font-weight:600; color:var(--text); }
+    .qa-desc { font-size:0.72rem; color:var(--text2); margin-top:2px; }
+    .loan-row-status { display:flex; align-items:center; gap:6px; }
+    @media(max-width:768px) { .quick-actions { grid-template-columns:repeat(2,1fr); } }
+</style>
+<div class="page">
+<div class="container">
+    <!-- Header -->
+    <div class="flex-between mb-3">
+        <div>
+            <h1 class="section-title">Welcome Back, {{ profile.full_name.split.0 }} 👋</h1>
+            <p class="section-subtitle">PAN: <span class="font-mono text-accent">{{ profile.pan_number }}</span> 
+                {% if profile.pan_verified %}<span class="badge badge-success" style="margin-left:8px;">✓ Verified</span>{% endif %}
+            </p>
+        </div>
+        <a href="{% url 'apply_loan' %}" class="btn btn-primary btn-lg">+ Apply for Loan</a>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="grid grid-4 mb-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(0,212,255,0.1);">🏛️</div>
+            <div>
+                <div class="stat-value text-accent">{{ bank_accounts.count }}</div>
+                <div class="stat-label">Bank Accounts</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(0,229,160,0.1);">✅</div>
+            <div>
+                <div class="stat-value text-green">{{ approved_loans }}</div>
+                <div class="stat-label">Loans Approved</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(255,215,0,0.1);">⏳</div>
+            <div>
+                <div class="stat-value" style="color:var(--yellow);">{{ pending_loans }}</div>
+                <div class="stat-label">Pending</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(255,140,66,0.1);">📊</div>
+            <div>
+                <div class="stat-value" style="color:var(--orange);">{{ total_loans }}</div>
+                <div class="stat-label">Total Applications</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <a href="{% url 'apply_loan' %}" class="qa-card">
+            <div class="qa-icon">📋</div>
+            <div class="qa-title">Apply for Loan</div>
+            <div class="qa-desc">Home, Auto, Personal & more</div>
+        </a>
+        <a href="{% url 'add_bank_account' %}" class="qa-card">
+            <div class="qa-icon">🏛️</div>
+            <div class="qa-title">Add Bank Account</div>
+            <div class="qa-desc">Link new bank account</div>
+        </a>
+        <a href="{% url 'credit_report' %}" class="qa-card">
+            <div class="qa-icon">📈</div>
+            <div class="qa-title">Credit Report</div>
+            <div class="qa-desc">View your CIBIL score</div>
+        </a>
+        <a href="{% url 'profile_setup' %}" class="qa-card">
+            <div class="qa-icon">👤</div>
+            <div class="qa-title">Edit Profile</div>
+            <div class="qa-desc">Update your details</div>
+        </a>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="grid" style="grid-template-columns:1fr 2fr;gap:1.5rem;">
+
+        <!-- Credit Score -->
+        <div>
+            <div class="card mb-2">
+                <div class="card-header">
+                    <div class="card-title">🎯 Credit Score</div>
+                    <a href="{% url 'credit_report' %}" class="text-sm text-accent" style="text-decoration:none;">Full Report →</a>
+                </div>
+                {% if latest_score %}
+                <div style="text-align:center; padding:1rem 0;">
+                    <div class="score-ring">
+                        {% with score=latest_score.score %}
+                        {% with pct=score|floatformat:0 %}
+                        <svg width="160" height="160" viewBox="0 0 160 160">
+                            <circle cx="80" cy="80" r="65" fill="none" stroke="var(--border)" stroke-width="12"/>
+                            <circle cx="80" cy="80" r="65" fill="none"
+                                stroke="{% if score >= 750 %}#00e5a0{% elif score >= 650 %}#ffd700{% else %}#ff4466{% endif %}"
+                                stroke-width="12"
+                                stroke-linecap="round"
+                                stroke-dasharray="{{ score|floatformat:0 }} 900"
+                                style="transition:stroke-dasharray 1.5s ease;"/>
+                        </svg>
+                        <div class="score-text">
+                            <div class="score-number" style="color:{% if score >= 750 %}var(--green){% elif score >= 650 %}var(--yellow){% else %}var(--red){% endif %}">
+                                {{ score }}
+                            </div>
+                            <div class="score-label">CIBIL Score</div>
+                        </div>
+                        {% endwith %}{% endwith %}
+                    </div>
+                    <div style="margin-top:1rem;">
+                        {% if latest_score.score >= 750 %}
+                            <span class="badge badge-success" style="font-size:0.85rem;padding:6px 16px;">🟢 Excellent</span>
+                        {% elif latest_score.score >= 700 %}
+                            <span class="badge badge-info" style="font-size:0.85rem;padding:6px 16px;">🔵 Good</span>
+                        {% elif latest_score.score >= 650 %}
+                            <span class="badge badge-warning" style="font-size:0.85rem;padding:6px 16px;">🟡 Fair</span>
+                        {% else %}
+                            <span class="badge badge-danger" style="font-size:0.85rem;padding:6px 16px;">🔴 Poor</span>
+                        {% endif %}
+                    </div>
+                    <p class="text-sm text-muted" style="margin-top:8px;">Updated {{ latest_score.score_date|date:"d M Y" }}</p>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">📊</div>
+                    <div class="empty-title">No score yet</div>
+                    <div class="empty-desc">Apply for a loan to get your AI credit score</div>
+                    <a href="{% url 'apply_loan' %}" class="btn btn-primary">Apply Now</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Customer Summary -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">💼 Financial Summary</div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:12px;">
+                    <div class="flex-between">
+                        <span class="text-sm text-muted">Monthly Income</span>
+                        <span class="font-bold text-green">₹{{ profile.monthly_income|floatformat:0 }}</span>
+                    </div>
+                    <div class="flex-between">
+                        <span class="text-sm text-muted">Co-Applicant Income</span>
+                        <span class="font-bold">₹{{ profile.co_applicant_income|floatformat:0 }}</span>
+                    </div>
+                    <div class="flex-between">
+                        <span class="text-sm text-muted">Existing EMIs</span>
+                        <span class="font-bold text-red">₹{{ profile.existing_emi|floatformat:0 }}</span>
+                    </div>
+                    <div class="flex-between">
+                        <span class="text-sm text-muted">Employment</span>
+                        <span class="font-bold">{{ profile.get_employment_type_display }}</span>
+                    </div>
+                    <div class="flex-between">
+                        <span class="text-sm text-muted">Credit History</span>
+                        {% if profile.credit_history %}
+                            <span class="badge badge-success">✓ Clean</span>
+                        {% else %}
+                            <span class="badge badge-danger">✗ Issues</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div>
+            <!-- Bank Accounts -->
+            <div class="card mb-2">
+                <div class="card-header">
+                    <div class="card-title">🏛️ Linked Bank Accounts</div>
+                    <a href="{% url 'add_bank_account' %}" class="btn btn-outline" style="padding:5px 12px;font-size:0.78rem;">+ Add</a>
+                </div>
+                {% if bank_accounts %}
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                    {% for acc in bank_accounts %}
+                    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;">
+                        <div style="display:flex;align-items:center;gap:12px;">
+                            <div style="width:40px;height:40px;background:linear-gradient(135deg,rgba(0,212,255,0.15),rgba(0,229,160,0.1));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;">🏦</div>
+                            <div>
+                                <div style="font-weight:600;font-size:0.875rem;">{{ acc.get_bank_name_display }}</div>
+                                <div class="text-sm text-muted font-mono">****{{ acc.account_number|slice:"-4:" }}</div>
+                            </div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-weight:700;color:var(--green);">₹{{ acc.account_balance|floatformat:0 }}</div>
+                            <div class="text-sm text-muted">{{ acc.get_account_type_display }}</div>
+                        </div>
+                        {% if acc.is_primary %}<span class="badge badge-info">Primary</span>{% endif %}
+                        {% if acc.pan_linked %}<span class="badge badge-success">PAN ✓</span>{% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state" style="padding:2rem;">
+                    <div class="empty-icon">🏦</div>
+                    <div class="empty-title">No bank accounts linked</div>
+                    <div class="empty-desc">Link your bank account to apply for loans</div>
+                    <a href="{% url 'add_bank_account' %}" class="btn btn-primary">Add Bank Account</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Recent Loan Applications -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">📋 Recent Loan Applications</div>
+                    <a href="{% url 'loan_history' %}" class="text-sm text-accent" style="text-decoration:none;">View all →</a>
+                </div>
+                {% if loan_applications %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Amount</th>
+                                <th>Score</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in loan_applications %}
+                            <tr>
+                                <td><span style="font-weight:600;">{{ app.get_loan_type_display }}</span></td>
+                                <td class="font-mono">₹{{ app.loan_amount_requested|floatformat:0 }}</td>
+                                <td>
+                                    {% if app.credit_score %}
+                                    <span class="font-mono font-bold" style="color:{% if app.credit_score >= 750 %}var(--green){% elif app.credit_score >= 650 %}var(--yellow){% else %}var(--red){% endif %}">
+                                        {{ app.credit_score }}
+                                    </span>
+                                    {% else %}—{% endif %}
+                                </td>
+                                <td>
+                                    {% if app.status == 'approved' %}<span class="badge badge-success">✓ Approved</span>
+                                    {% elif app.status == 'rejected' %}<span class="badge badge-danger">✗ Rejected</span>
+                                    {% elif app.status == 'conditional' %}<span class="badge badge-warning">⚡ Conditional</span>
+                                    {% else %}<span class="badge badge-secondary">⏳ {{ app.get_status_display }}</span>{% endif %}
+                                </td>
+                                <td class="text-sm text-muted">{{ app.applied_at|date:"d M" }}</td>
+                                <td><a href="{% url 'loan_result' app.pk %}" class="text-accent text-sm" style="text-decoration:none;">View →</a></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state" style="padding:2rem;">
+                    <div class="empty-icon">📋</div>
+                    <div class="empty-title">No applications yet</div>
+                    <a href="{% url 'apply_loan' %}" class="btn btn-primary" style="margin-top:1rem;">Apply for Loan</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}
