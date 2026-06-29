@@ -1,7 +1,7 @@
 // Global Configuration & Utilities
 const CONFIG = {
   get apiBaseUrl() {
-    return localStorage.getItem('api_base_url') || 'http://127.0.0.1:8000';
+    return localStorage.getItem('api_base_url') || 'https://rohitbhor-ai-based-credit-scoring-system.hf.space';
   },
   set apiBaseUrl(url) {
     let cleanUrl = url.trim();
