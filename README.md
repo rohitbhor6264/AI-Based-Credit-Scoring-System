@@ -1,3 +1,13 @@
+---
+title: AI Based Credit Scoring System
+emoji: 🏦
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # 🏦 CreditAI Pro — AI-Based Credit Scoring System
 ## Decoupled Cloud Architecture (Vercel + Hugging Face + Neon Postgres)
 
