@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In - Antigravity Credit</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <!-- Brand Gradient SVG Definitions -->
+  <svg style="width:0; height:0; position:absolute;">
+    <defs>
+      <linearGradient id="brand-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" />
+        <stop offset="100%" stop-color="#8b5cf6" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <nav class="navbar">
+    <a href="index.html" class="nav-brand">
+      <svg width="32" height="32" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m9-9H3M5.318 7.258l13.364 9.484M18.682 7.258L5.318 16.742" />
+      </svg>
+      <span>Antigravity Credit</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="nav-link">Home</a></li>
+      <li><a href="register.html" class="nav-btn">Get Started</a></li>
+    </ul>
+  </nav>
+
+  <main class="container" style="display: flex; align-items: center; justify-content: center; min-height: 70vh;">
+    <div class="card" style="width: 100%; max-width: 400px;">
+      <h2 style="font-family: var(--font-title); font-size: 1.75rem; text-align: center; margin-bottom: 0.5rem;">Access Portal</h2>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; text-align: center; margin-bottom: 2rem;">Sign in to check your credit history and apply for loans.</p>
+      
+      <form id="login-form">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" class="form-control" placeholder="Enter username" required autocomplete="username">
+        </div>
+        
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" class="form-control" placeholder="Enter password" required autocomplete="current-password">
+        </div>
+        
+        <button type="submit" class="btn btn-primary btn-full" style="margin-top: 1.5rem;">Sign In</button>
+      </form>
+      
+      <div style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem;">
+        <span style="color: var(--text-secondary);">Don't have an account?</span>
+        <a href="register.html" style="color: var(--color-primary); font-weight: 600; text-decoration: none; margin-left: 0.25rem;">Register here</a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Antigravity Credit scoring engine. Project frontend on Vercel, backend on Hugging Face Spaces, and databases on Neon Serverless Postgres.</p>
+  </footer>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

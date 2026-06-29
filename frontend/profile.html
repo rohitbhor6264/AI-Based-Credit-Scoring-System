@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Profile - Antigravity Credit</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <!-- Brand Gradient SVG Definitions -->
+  <svg style="width:0; height:0; position:absolute;">
+    <defs>
+      <linearGradient id="brand-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" />
+        <stop offset="100%" stop-color="#8b5cf6" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <nav class="navbar">
+    <a href="index.html" class="nav-brand">
+      <svg width="32" height="32" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m9-9H3M5.318 7.258l13.364 9.484M18.682 7.258L5.318 16.742" />
+      </svg>
+      <span>Antigravity Credit</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+      <li><a href="apply.html" class="nav-link">Apply</a></li>
+      <li><a href="bank.html" class="nav-link">Banks</a></li>
+      <li><a href="history.html" class="nav-link">History</a></li>
+      <li><a href="report.html" class="nav-link">Report</a></li>
+      <li><a href="#" id="nav-settings-btn" class="nav-link">Settings</a></li>
+      <li><button id="nav-logout-btn" class="nav-btn" style="background: var(--bg-card); border: 1px solid var(--border-card);">Logout</button></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <header style="margin-bottom: 2rem;">
+      <h1 style="font-family: var(--font-title); font-size: 2.25rem;">Applicant Profile</h1>
+      <p style="color: var(--text-secondary); margin-top: 0.25rem;">Configure your personal and financial parameters for AI evaluation.</p>
+    </header>
+
+    <div id="profile-loading" style="text-align: center; padding: 3rem 0;">
+      <div class="loading-spinner"></div>
+      <p style="color: var(--text-secondary); margin-top: 1rem;">Retrieving profile details...</p>
+    </div>
+
+    <form id="profile-form" style="display: none;" class="card">
+      <!-- Section: Personal Info -->
+      <h3 style="font-family: var(--font-title); border-bottom: 1px solid var(--border-card); padding-bottom: 0.5rem; margin-bottom: 1.25rem; color: var(--color-primary);">Personal Details</h3>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="full_name">Full Name</label>
+          <input type="text" id="full_name" class="form-control" required placeholder="Enter full name">
+        </div>
+        <div class="form-group">
+          <label for="pan_number">PAN Number</label>
+          <input type="text" id="pan_number" class="form-control" required placeholder="ABCDE1234F" pattern="^[A-Za-z]{5}[0-9]{4}[A-Za-z]{1}$" title="Enter 10-character alphanumeric PAN number (e.g. ABCDE1234F)">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="date_of_birth">Date of Birth</label>
+          <input type="date" id="date_of_birth" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="gender">Gender</label>
+          <select id="gender" class="form-control" required>
+            <option value="M">Male</option>
+            <option value="F">Female</option>
+            <option value="O">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" class="form-control" required placeholder="10-digit number" pattern="^\d{10}$">
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" class="form-control" required placeholder="name@example.com">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="address">Residential Address</label>
+        <textarea id="address" class="form-control" rows="3" required placeholder="Full street address"></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="city">City</label>
+          <input type="text" id="city" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="state">State</label>
+          <input type="text" id="state" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="pincode">Pincode</label>
+          <input type="text" id="pincode" class="form-control" required pattern="^\d{6}$" placeholder="6-digit PIN">
+        </div>
+      </div>
+
+      <!-- Section: Financial Details -->
+      <h3 style="font-family: var(--font-title); border-bottom: 1px solid var(--border-card); padding-bottom: 0.5rem; margin-top: 2rem; margin-bottom: 1.25rem; color: var(--color-primary);">Financial Information</h3>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="employment_type">Employment Status</label>
+          <select id="employment_type" class="form-control" required>
+            <option value="salaried">Salaried Employee</option>
+            <option value="self_employed">Self Employed</option>
+            <option value="business">Business Owner</option>
+            <option value="freelance">Freelancer</option>
+            <option value="retired">Retired</option>
+            <option value="unemployed">Unemployed</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="employer_name">Employer Name / Company</label>
+          <input type="text" id="employer_name" class="form-control" placeholder="Optional">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="monthly_income">Monthly Income (₹)</label>
+          <input type="number" id="monthly_income" class="form-control" required min="0" placeholder="e.g. 50000">
+        </div>
+        <div class="form-group">
+          <label for="co_applicant_income">Co-Applicant Income (₹)</label>
+          <input type="number" id="co_applicant_income" class="form-control" min="0" value="0">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="education">Highest Education</label>
+          <select id="education" class="form-control" required>
+            <option value="post_graduate">Post Graduate</option>
+            <option value="graduate">Graduate</option>
+            <option value="undergraduate">Undergraduate</option>
+            <option value="diploma">Diploma</option>
+            <option value="high_school">High School</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="dependents">Number of Dependents</label>
+          <input type="number" id="dependents" class="form-control" required min="0" max="10" value="0">
+        </div>
+        <div class="form-group">
+          <label for="property_area">Property Location Area</label>
+          <select id="property_area" class="form-control" required>
+            <option value="urban">Urban</option>
+            <option value="semi_urban">Semi-Urban</option>
+            <option value="rural">Rural</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-check">
+          <input type="checkbox" id="married">
+          <label for="married" style="margin-bottom:0;">Married Applicant</label>
+        </div>
+        <div class="form-check">
+          <input type="checkbox" id="credit_history" checked>
+          <label for="credit_history" style="margin-bottom:0;">Clean Credit History (No defaults)</label>
+        </div>
+      </div>
+
+      <!-- Section: Existing Loans -->
+      <h3 style="font-family: var(--font-title); border-bottom: 1px solid var(--border-card); padding-bottom: 0.5rem; margin-top: 2rem; margin-bottom: 1.25rem; color: var(--color-primary);">Current Debt Obligations</h3>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="existing_loans">Active Loans Count</label>
+          <input type="number" id="existing_loans" class="form-control" min="0" value="0">
+        </div>
+        <div class="form-group">
+          <label for="existing_emi">Total Existing EMI (₹ / month)</label>
+          <input type="number" id="existing_emi" class="form-control" min="0" value="0" placeholder="e.g. 5000">
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="margin-top: 2rem; min-width: 200px;">Save Profile Details</button>
+    </form>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Antigravity Credit scoring engine. Project frontend on Vercel, backend on Hugging Face Spaces, and databases on Neon Serverless Postgres.</p>
+  </footer>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

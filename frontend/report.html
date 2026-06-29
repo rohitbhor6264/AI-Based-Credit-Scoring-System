@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Credit Report - Antigravity Credit</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <!-- Chart.js CDN for visual insights -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- Brand Gradient SVG Definitions -->
+  <svg style="width:0; height:0; position:absolute;">
+    <defs>
+      <linearGradient id="brand-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" />
+        <stop offset="100%" stop-color="#8b5cf6" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <nav class="navbar">
+    <a href="index.html" class="nav-brand">
+      <svg width="32" height="32" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m9-9H3M5.318 7.258l13.364 9.484M18.682 7.258L5.318 16.742" />
+      </svg>
+      <span>Antigravity Credit</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+      <li><a href="apply.html" class="nav-link">Apply</a></li>
+      <li><a href="bank.html" class="nav-link">Banks</a></li>
+      <li><a href="history.html" class="nav-link">History</a></li>
+      <li><a href="report.html" class="nav-link active">Report</a></li>
+      <li><a href="#" id="nav-settings-btn" class="nav-link">Settings</a></li>
+      <li><button id="nav-logout-btn" class="nav-btn" style="background: var(--bg-card); border: 1px solid var(--border-card);">Logout</button></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <header style="margin-bottom: 2rem;">
+      <h1 style="font-family: var(--font-title); font-size: 2.25rem;">Credit Analysis Report</h1>
+      <p style="color: var(--text-secondary); margin-top: 0.25rem;">Visual creditworthiness trends, AI model variables, and feature weight breakdowns.</p>
+    </header>
+
+    <div id="report-loading" style="text-align: center; padding: 3rem 0;">
+      <div class="loading-spinner"></div>
+      <p style="color: var(--text-secondary); margin-top: 1rem;">Retrieving credit records...</p>
+    </div>
+
+    <!-- Credit Report Content -->
+    <div id="report-content" style="display: none;">
+      
+      <!-- Summary Dial card -->
+      <section class="card" style="margin-bottom: 2rem; display: flex; flex-wrap: wrap; gap: 2rem; align-items: center; justify-content: space-around;">
+        <div class="score-circle-container">
+          <svg width="180" height="180" class="score-dial">
+            <defs>
+              <linearGradient id="score-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop id="report-score-start" offset="0%" stop-color="var(--color-primary)" />
+                <stop id="report-score-end" offset="100%" stop-color="var(--color-secondary)" />
+              </linearGradient>
+            </defs>
+            <circle cx="90" cy="90" r="70" class="score-dial-bg" />
+            <circle cx="90" cy="90" r="70" id="report-dial-fill" class="score-dial-fill" />
+          </svg>
+          <div class="score-text">
+            <div id="report-score" class="score-number">N/A</div>
+            <div class="score-label">Latest Score</div>
+          </div>
+        </div>
+
+        <div style="flex: 1; min-width: 280px; max-width: 450px;">
+          <h3 style="font-family: var(--font-title); margin-bottom: 1rem; color: var(--color-primary);">Evaluation Drivers</h3>
+          <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <div>
+              <h4 style="font-size: 0.95rem; color: var(--color-approved); font-family: var(--font-title); margin-bottom:0.4rem;">Top Positives</h4>
+              <ul id="report-pos-factors" class="factor-list" style="font-size: 0.85rem;"></ul>
+            </div>
+            <div>
+              <h4 style="font-size: 0.95rem; color: var(--color-rejected); font-family: var(--font-title); margin-bottom:0.4rem;">Risk Factors</h4>
+              <ul id="report-neg-factors" class="factor-list" style="font-size: 0.85rem;"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Charts Grid -->
+      <section class="grid-2">
+        <!-- Line Chart Card -->
+        <div class="card">
+          <h3 style="font-family: var(--font-title); font-size: 1.25rem; margin-bottom: 1.5rem;">Score History Trend</h3>
+          <div class="chart-wrapper">
+            <canvas id="scoreHistoryChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Radar Chart Card -->
+        <div class="card" id="ai-radar-container" style="display: none;">
+          <h3 style="font-family: var(--font-title); font-size: 1.25rem; margin-bottom: 1.5rem;">Risk Dimension Breakdown</h3>
+          <div class="chart-wrapper">
+            <canvas id="featureRadarChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Antigravity Credit scoring engine. Project frontend on Vercel, backend on Hugging Face Spaces, and databases on Neon Serverless Postgres.</p>
+  </footer>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

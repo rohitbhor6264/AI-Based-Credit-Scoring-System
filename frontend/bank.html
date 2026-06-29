@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connect Accounts - Antigravity Credit</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <!-- Brand Gradient SVG Definitions -->
+  <svg style="width:0; height:0; position:absolute;">
+    <defs>
+      <linearGradient id="brand-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" />
+        <stop offset="100%" stop-color="#8b5cf6" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <nav class="navbar">
+    <a href="index.html" class="nav-brand">
+      <svg width="32" height="32" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m9-9H3M5.318 7.258l13.364 9.484M18.682 7.258L5.318 16.742" />
+      </svg>
+      <span>Antigravity Credit</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+      <li><a href="apply.html" class="nav-link">Apply</a></li>
+      <li><a href="bank.html" class="nav-link active">Banks</a></li>
+      <li><a href="history.html" class="nav-link">History</a></li>
+      <li><a href="report.html" class="nav-link">Report</a></li>
+      <li><a href="#" id="nav-settings-btn" class="nav-link">Settings</a></li>
+      <li><button id="nav-logout-btn" class="nav-btn" style="background: var(--bg-card); border: 1px solid var(--border-card);">Logout</button></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <header style="margin-bottom: 2rem;">
+      <h1 style="font-family: var(--font-title); font-size: 2.25rem;">Bank Accounts</h1>
+      <p style="color: var(--text-secondary); margin-top: 0.25rem;">Connect and manage financial statements securely linked to your PAN identifier.</p>
+    </header>
+
+    <div class="grid-2">
+      <!-- Connected Accounts Column -->
+      <div style="display:flex; flex-direction:column; gap:1.25rem;">
+        <h3 style="font-family: var(--font-title); font-size: 1.35rem; color: var(--color-secondary); border-bottom:1px solid var(--border-card); padding-bottom:0.5rem; margin-bottom: 0.25rem;">Linked Accounts</h3>
+        <div id="banks-loading" style="text-align: center; padding: 2rem 0;">
+          <div class="loading-spinner"></div>
+          <p style="color: var(--text-secondary); margin-top: 0.75rem;">Loading linked bank statements...</p>
+        </div>
+        <div id="banks-list" style="display:flex; flex-direction:column; gap:1rem;">
+          <!-- Loaded dynamically -->
+        </div>
+      </div>
+
+      <!-- Add Account Column -->
+      <div class="card">
+        <h3 style="font-family: var(--font-title); font-size: 1.35rem; color: var(--color-primary); border-bottom: 1px solid var(--border-card); padding-bottom: 0.5rem; margin-bottom: 1.25rem;">Connect Bank Account</h3>
+        <form id="bank-form">
+          <div class="form-group">
+            <label for="bank_name">Financial Institution</label>
+            <select id="bank_name" class="form-control" required>
+              <option value="SBI">State Bank of India</option>
+              <option value="HDFC">HDFC Bank</option>
+              <option value="ICICI">ICICI Bank</option>
+              <option value="AXIS">Axis Bank</option>
+              <option value="PNB">Punjab National Bank</option>
+              <option value="BOB">Bank of Baroda</option>
+              <option value="KOTAK">Kotak Mahindra Bank</option>
+              <option value="YES">Yes Bank</option>
+              <option value="INDUSIND">IndusInd Bank</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="account_holder_name">Account Holder Name</label>
+            <input type="text" id="account_holder_name" class="form-control" required placeholder="Name as per bank records">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="account_number">Account Number</label>
+              <input type="text" id="account_number" class="form-control" required placeholder="Enter account number" pattern="^\d{9,18}$" title="Account number must be between 9 and 18 digits.">
+            </div>
+            <div class="form-group">
+              <label for="ifsc_code">IFSC Code</label>
+              <input type="text" id="ifsc_code" class="form-control" required placeholder="e.g. SBIN0001234" pattern="^[A-Za-z]{4}0[A-Za-z0-9]{6}$" title="IFSC must be 11 characters (e.g. SBIN0001234)">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="account_type">Account Type</label>
+              <select id="account_type" class="form-control" required>
+                <option value="savings">Savings Account</option>
+                <option value="current">Current Account</option>
+                <option value="salary">Salary Account</option>
+                <option value="fd">Fixed Deposit</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="branch_name">Branch Name</label>
+              <input type="text" id="branch_name" class="form-control" required placeholder="Branch location">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="account_balance">Current Balance (₹)</label>
+              <input type="number" id="account_balance" class="form-control" required min="0" placeholder="e.g. 25000">
+            </div>
+            <div class="form-group">
+              <label for="account_opened_date">Account Opened Date</label>
+              <input type="date" id="account_opened_date" class="form-control" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="avg_monthly_balance">6-Month Avg Balance (₹)</label>
+              <input type="number" id="avg_monthly_balance" class="form-control" required min="0" placeholder="e.g. 20000">
+            </div>
+            <div class="form-group">
+              <label for="bounce_count">Cheque Bounces (12 months)</label>
+              <input type="number" id="bounce_count" class="form-control" required min="0" value="0">
+            </div>
+          </div>
+
+          <div class="form-check" style="margin-top:0.75rem; margin-bottom: 1.5rem;">
+            <input type="checkbox" id="is_primary" checked>
+            <label for="is_primary" style="margin-bottom:0;">Set as Primary Transaction Account</label>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">Connect Account</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Antigravity Credit scoring engine. Project frontend on Vercel, backend on Hugging Face Spaces, and databases on Neon Serverless Postgres.</p>
+  </footer>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
