@@ -1,179 +1,215 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Apply for Loan - Antigravity Credit</title>
-  <link rel="stylesheet" href="assets/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply for Loan — CreditAI Pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/style.css">
+    <style>
+        .loan-type-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:1.5rem; }
+        .loan-type-card { background:var(--bg2); border:2px solid var(--border); border-radius:12px; padding:1.1rem 0.75rem; text-align:center; cursor:pointer; transition:all 0.2s; }
+        .loan-type-card:hover, .loan-type-card.selected { border-color:var(--accent); background:rgba(0,212,255,0.06); }
+        .loan-type-card .lt-icon { font-size:1.8rem; display:block; margin-bottom:6px; }
+        .loan-type-card .lt-name { font-size:0.75rem; font-weight:700; color:var(--text); }
+        .loan-type-card .lt-rate { font-size:0.65rem; color:var(--text2); margin-top:2px; }
+        .loan-type-card.selected .lt-name { color:var(--accent); }
+        .emi-calculator { background:linear-gradient(135deg,rgba(0,212,255,0.06),rgba(0,229,160,0.04)); border:1px solid rgba(0,212,255,0.2); border-radius:12px; padding:1.25rem; }
+        .emi-result { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-top:1rem; }
+        .emi-item-label { font-size:0.68rem; color:var(--text2); text-transform:uppercase; letter-spacing:0.06em; }
+        .emi-item-val { font-size:1.2rem; font-weight:800; margin-top:4px; }
+        .eligibility-checklist { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1.25rem; }
+        .check-item { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid rgba(30,45,74,0.5); }
+        .check-item:last-child { border-bottom:none; }
+        .check-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+        .check-dot.pass { background:var(--green); }
+        .check-dot.fail { background:var(--red); }
+        .check-dot.warn { background:var(--yellow); }
+        .ai-notice { background:rgba(0,229,160,0.06); border:1px solid rgba(0,229,160,0.2); border-radius:10px; padding:1rem; display:flex; align-items:flex-start; gap:10px; font-size:0.82rem; color:var(--text2); margin-bottom:1.5rem; }
+        @media(max-width:768px) { .loan-type-grid { grid-template-columns:repeat(2,1fr); } }
+    </style>
 </head>
 <body>
-  <!-- Brand Gradient SVG Definitions -->
-  <svg style="width:0; height:0; position:absolute;">
-    <defs>
-      <linearGradient id="brand-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#3b82f6" />
-        <stop offset="100%" stop-color="#8b5cf6" />
-      </linearGradient>
-    </defs>
-  </svg>
-
-  <nav class="navbar">
-    <a href="index.html" class="nav-brand">
-      <svg width="32" height="32" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m9-9H3M5.318 7.258l13.364 9.484M18.682 7.258L5.318 16.742" />
-      </svg>
-      <span>Antigravity Credit</span>
-    </a>
-    <ul class="nav-links">
-      <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
-      <li><a href="apply.html" class="nav-link active">Apply</a></li>
-      <li><a href="bank.html" class="nav-link">Banks</a></li>
-      <li><a href="history.html" class="nav-link">History</a></li>
-      <li><a href="report.html" class="nav-link">Report</a></li>
-      <li><a href="#" id="nav-settings-btn" class="nav-link">Settings</a></li>
-      <li><button id="nav-logout-btn" class="nav-btn" style="background: var(--bg-card); border: 1px solid var(--border-card);">Logout</button></li>
-    </ul>
-  </nav>
-
-  <main class="container">
-    <header style="margin-bottom: 2rem;">
-      <h1 style="font-family: var(--font-title); font-size: 2.25rem;">Apply for Credit</h1>
-      <p style="color: var(--text-secondary); margin-top: 0.25rem;">Submit your credit requirements to run our real-time AI scoring engine evaluation.</p>
-    </header>
-
-    <!-- Phase 1: Form Application -->
-    <form id="loan-apply-form" class="card" style="max-width: 600px; margin: 0 auto;">
-      <h3 style="font-family: var(--font-title); font-size: 1.35rem; color: var(--color-primary); border-bottom: 1px solid var(--border-card); padding-bottom: 0.5rem; margin-bottom: 1.5rem;">New Loan Request</h3>
-      
-      <div class="form-group">
-        <label for="bank_account_id">Select Linked Bank Account</label>
-        <select id="bank_account_id" class="form-control" required>
-          <option value="" disabled selected>Retrieving connected accounts...</option>
-        </select>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label for="loan_type">Loan Category</label>
-          <select id="loan_type" class="form-control" required>
-            <option value="home">Home Loan</option>
-            <option value="personal">Personal Loan</option>
-            <option value="auto">Auto Loan</option>
-            <option value="education">Education Loan</option>
-            <option value="business">Business Loan</option>
-            <option value="gold">Gold Loan</option>
-            <option value="lap">Loan Against Property</option>
-          </select>
+<nav class="navbar" id="navbar"></nav>
+<div class="page">
+<div class="container" style="max-width:1000px;">
+    <div class="section-header">
+        <div>
+            <h1 class="section-title">📋 Apply for a Loan</h1>
+            <p class="section-subtitle">AI-powered instant assessment — Decision in under 3 seconds</p>
         </div>
-        <div class="form-group">
-          <label for="tenure_years">Repayment Tenure (Years)</label>
-          <select id="tenure_years" class="form-control" required>
-            <option value="1">1 Year</option>
-            <option value="2">2 Years</option>
-            <option value="3">3 Years</option>
-            <option value="5" selected>5 Years</option>
-            <option value="10">10 Years</option>
-            <option value="15">15 Years</option>
-            <option value="20">20 Years</option>
-            <option value="25">25 Years</option>
-            <option value="30">30 Years</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="loan_amount_requested">Requested Principal Amount (₹)</label>
-        <input type="number" id="loan_amount_requested" class="form-control" required min="5000" placeholder="e.g. 500000">
-      </div>
-
-      <button type="submit" class="btn btn-primary btn-full" style="margin-top: 1.5rem;">Submit Application</button>
-    </form>
-
-    <!-- Phase 2: Processing Loader -->
-    <div id="scoring-loader" class="card" style="display: none; max-width: 500px; margin: 0 auto; text-align: center; padding: 4rem 2rem;">
-      <div class="loading-spinner" style="width: 3.5rem; height: 3.5rem; border-width: 5px;"></div>
-      <h3 style="font-family: var(--font-title); font-size: 1.5rem; margin-top: 1.5rem;">Antigravity Engine Scoring</h3>
-      <p id="loader-status" style="color: var(--text-secondary); margin-top: 0.5rem; font-size: 0.95rem;">Contacting API endpoints...</p>
+        <a href="dashboard.html" class="btn btn-outline">← Dashboard</a>
     </div>
 
-    <!-- Phase 3: Results Display -->
-    <div id="scoring-result-card" class="card" style="display: none; max-width: 750px; margin: 0 auto;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; border-bottom: 1px solid var(--border-card); padding-bottom: 1rem;">
-        <h2 style="font-family: var(--font-title);">AI Decision Record</h2>
-        <span id="res-status-badge" class="badge">APPROVED</span>
-      </div>
-
-      <div class="grid-2" style="margin-bottom: 2rem; align-items: center;">
-        <!-- Left: Credit Dial SVG -->
-        <div class="score-circle-container">
-          <svg width="180" height="180" class="score-dial">
-            <defs>
-              <linearGradient id="score-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop id="score-grad-start" offset="0%" stop-color="var(--color-primary)" />
-                <stop id="score-grad-end" offset="100%" stop-color="var(--color-secondary)" />
-              </linearGradient>
-            </defs>
-            <circle cx="90" cy="90" r="70" class="score-dial-bg" />
-            <circle cx="90" cy="90" r="70" id="dial-fill" class="score-dial-fill" />
-          </svg>
-          <div class="score-text">
-            <div id="score-number" class="score-number">720</div>
-            <div class="score-label">Credit Score</div>
-          </div>
-        </div>
-
-        <!-- Right: Score Summary Stats -->
-        <div style="display: flex; flex-direction: column; gap: 0.8rem;">
-          <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.03); padding-bottom:0.4rem;">
-            <span style="color:var(--text-secondary);">Risk Category:</span>
-            <span id="res-risk-category" style="font-weight:700;">MEDIUM</span>
-          </div>
-          <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.03); padding-bottom:0.4rem;">
-            <span style="color:var(--text-secondary);">Approved Amount:</span>
-            <span id="res-approved-amount" style="font-weight:700; color:var(--color-primary);">₹0</span>
-          </div>
-          <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.03); padding-bottom:0.4rem;">
-            <span style="color:var(--text-secondary);">Interest Rate (APR):</span>
-            <span id="res-interest-rate" style="font-weight:700;">0%</span>
-          </div>
-          <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.03); padding-bottom:0.4rem;">
-            <span style="color:var(--text-secondary);">Estimated EMI:</span>
-            <span id="res-estimated-emi" style="font-weight:700; color:var(--color-primary);">₹0</span>
-          </div>
-          <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.03); padding-bottom:0.4rem;">
-            <span style="color:var(--text-secondary);">Debt-to-Income (DTI):</span>
-            <span id="res-dti-ratio" style="font-weight:700;">0%</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Factors Grid -->
-      <div class="grid-2" style="margin-bottom: 2rem;">
-        <div>
-          <h4 style="margin-bottom: 0.75rem; color: var(--color-approved); font-family: var(--font-title); font-size:1.1rem;">Strengths / Positive Drivers</h4>
-          <ul id="res-positive-factors" class="factor-list">
-            <!-- Render positive factors -->
-          </ul>
-        </div>
-        <div>
-          <h4 style="margin-bottom: 0.75rem; color: var(--color-rejected); font-family: var(--font-title); font-size:1.1rem;">Risk Drivers / Negative Factors</h4>
-          <ul id="res-negative-factors" class="factor-list">
-            <!-- Render negative factors -->
-          </ul>
-        </div>
-      </div>
-
-      <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
-        <button onclick="window.location.reload()" class="btn btn-secondary">New Application</button>
-        <a href="dashboard.html" class="btn btn-primary">Go to Dashboard</a>
-      </div>
+    <div class="ai-notice">
+        <span style="font-size:1.5rem;">🤖</span>
+        <div><strong style="color:var(--green);">AI Engine Ready</strong><br>
+        Our AI analyzes 16+ factors like PAN, bank data, income, and credit history to give a quick and clear decision.</div>
     </div>
-  </main>
 
-  <footer>
-    <p>&copy; 2026 Antigravity Credit scoring engine. Project frontend on Vercel, backend on Hugging Face Spaces, and databases on Neon Serverless Postgres.</p>
-  </footer>
+    <div id="alertBox"></div>
 
-  <script src="assets/app.js"></script>
+    <div class="grid" style="grid-template-columns:2fr 1fr;gap:1.5rem;">
+        <div>
+            <form id="loanForm">
+                <div class="card mb-2">
+                    <div class="card-header"><div class="card-title">🏷️ Select Loan Type</div></div>
+                    <div class="loan-type-grid" id="loanTypeGrid">
+                        <div class="loan-type-card" data-value="home" onclick="selectLoan(this)"><span class="lt-icon">🏠</span><div class="lt-name">Home Loan</div><div class="lt-rate">From 8.5% p.a.</div></div>
+                        <div class="loan-type-card" data-value="personal" onclick="selectLoan(this)"><span class="lt-icon">👤</span><div class="lt-name">Personal Loan</div><div class="lt-rate">From 12.5% p.a.</div></div>
+                        <div class="loan-type-card" data-value="auto" onclick="selectLoan(this)"><span class="lt-icon">🚗</span><div class="lt-name">Auto Loan</div><div class="lt-rate">From 9.5% p.a.</div></div>
+                        <div class="loan-type-card" data-value="education" onclick="selectLoan(this)"><span class="lt-icon">🎓</span><div class="lt-name">Education Loan</div><div class="lt-rate">From 10.0% p.a.</div></div>
+                        <div class="loan-type-card" data-value="business" onclick="selectLoan(this)"><span class="lt-icon">💼</span><div class="lt-name">Business Loan</div><div class="lt-rate">From 11.0% p.a.</div></div>
+                        <div class="loan-type-card" data-value="gold" onclick="selectLoan(this)"><span class="lt-icon">🥇</span><div class="lt-name">Gold Loan</div><div class="lt-rate">From 8.0% p.a.</div></div>
+                        <div class="loan-type-card" data-value="lap" onclick="selectLoan(this)"><span class="lt-icon">🏗️</span><div class="lt-name">Loan vs Property</div><div class="lt-rate">From 9.0% p.a.</div></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Loan Type *</label>
+                        <select id="loan_type" class="form-select" required onchange="syncLoanType()">
+                            <option value="">-- Select --</option>
+                            <option value="home">Home Loan</option>
+                            <option value="personal">Personal Loan</option>
+                            <option value="auto">Auto Loan</option>
+                            <option value="education">Education Loan</option>
+                            <option value="business">Business Loan</option>
+                            <option value="gold">Gold Loan</option>
+                            <option value="lap">Loan Against Property</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card mb-2">
+                    <div class="card-header"><div class="card-title">💰 Loan Details</div></div>
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Loan Amount Requested (₹) *</label>
+                            <input type="number" id="loan_amount" class="form-control" placeholder="e.g. 500000" min="10000" required oninput="calcEMI()">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Repayment Tenure *</label>
+                            <select id="tenure_years" class="form-select" required onchange="calcEMI()">
+                                <option value="1">1 Year</option><option value="2">2 Years</option><option value="3">3 Years</option>
+                                <option value="5" selected>5 Years</option><option value="7">7 Years</option><option value="10">10 Years</option>
+                                <option value="15">15 Years</option><option value="20">20 Years</option><option value="25">25 Years</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Purpose of Loan</label>
+                        <textarea id="purpose" class="form-control" placeholder="Briefly describe the purpose..." rows="3"></textarea>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg" style="width:100%;justify-content:center;">🤖 Submit for AI Analysis</button>
+                <p style="text-align:center;font-size:0.75rem;color:var(--text2);margin-top:10px;">By submitting, you agree to AI credit analysis using your profile and bank data.</p>
+            </form>
+        </div>
+        <div>
+            <div class="emi-calculator mb-2">
+                <div style="font-size:0.875rem;font-weight:700;margin-bottom:0.5rem;">🧮 EMI Calculator</div>
+                <div class="emi-result">
+                    <div><div class="emi-item-label">Monthly EMI</div><div class="emi-item-val text-accent" id="calcEmi">₹—</div></div>
+                    <div><div class="emi-item-label">Interest Rate</div><div class="emi-item-val" id="calcRate" style="color:var(--yellow);">—%</div></div>
+                    <div><div class="emi-item-label">Total Amount</div><div class="emi-item-val text-green" id="calcTotal">₹—</div></div>
+                </div>
+            </div>
+            <div class="eligibility-checklist mb-2" id="eligibilityBox">
+                <div style="font-size:0.875rem;font-weight:700;margin-bottom:1rem;">✅ Quick Eligibility</div>
+                <div class="text-sm text-muted">Loading...</div>
+            </div>
+            <div class="card" id="profileSidebar">
+                <div class="card-header"><div class="card-title">👤 Your Profile</div></div>
+                <div class="text-sm text-muted" style="padding:0.5rem;">Loading...</div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+<script src="assets/app.js"></script>
+<script>
+requireAuth();
+renderNavbar('apply');
+const rates = { home:8.5, personal:12.5, auto:9.5, education:10.0, business:11.0, gold:8.0, lap:9.0 };
+
+function selectLoan(el) {
+    document.querySelectorAll('.loan-type-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('loan_type').value = el.dataset.value;
+    calcEMI();
+}
+
+function syncLoanType() {
+    const val = document.getElementById('loan_type').value;
+    document.querySelectorAll('.loan-type-card').forEach(c => c.classList.toggle('selected', c.dataset.value === val));
+    calcEMI();
+}
+
+function calcEMI() {
+    const amount = parseFloat(document.getElementById('loan_amount').value) || 0;
+    const tenure = parseInt(document.getElementById('tenure_years').value) || 1;
+    const loanType = document.getElementById('loan_type').value;
+    const rate = rates[loanType] || 11;
+    const r = rate / (12 * 100);
+    const n = tenure * 12;
+    if (amount > 0 && n > 0) {
+        const emi = amount * r * Math.pow(1+r,n) / (Math.pow(1+r,n)-1);
+        const total = emi * n;
+        document.getElementById('calcEmi').textContent = '₹' + Math.round(emi).toLocaleString('en-IN');
+        document.getElementById('calcRate').textContent = rate + '%';
+        document.getElementById('calcTotal').textContent = '₹' + Math.round(total).toLocaleString('en-IN');
+    }
+}
+
+async function loadProfile() {
+    const res = await apiFetch('/api/profile/');
+    if (!res.ok) return;
+    const p = await res.json();
+    const incomeClass = p.monthly_income >= 25000 ? 'pass' : p.monthly_income >= 15000 ? 'warn' : 'fail';
+    document.getElementById('eligibilityBox').innerHTML = `
+        <div style="font-size:0.875rem;font-weight:700;margin-bottom:1rem;">✅ Quick Eligibility</div>
+        <div class="check-item"><div class="check-dot ${p.pan_verified ? 'pass' : 'fail'}"></div><span class="text-sm">PAN Verified</span>${p.pan_verified ? '<span class="badge badge-success" style="margin-left:auto;font-size:0.65rem;">✓</span>' : ''}</div>
+        <div class="check-item"><div class="check-dot ${p.credit_history ? 'pass' : 'fail'}"></div><span class="text-sm">Clean Credit History</span></div>
+        <div class="check-item"><div class="check-dot ${incomeClass}"></div><span class="text-sm">Income: ₹${Number(p.monthly_income||0).toLocaleString('en-IN')}/mo</span></div>
+        <div class="check-item"><div class="check-dot ${p.employment_type !== 'unemployed' ? 'pass' : 'fail'}"></div><span class="text-sm">${p.employment_type}</span></div>`;
+    document.getElementById('profileSidebar').innerHTML = `
+        <div class="card-header"><div class="card-title">👤 Your Profile</div></div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="flex-between"><span class="text-sm text-muted">PAN</span><span class="font-mono text-accent" style="font-size:0.8rem;">${p.pan_number||'—'}</span></div>
+            <div class="flex-between"><span class="text-sm text-muted">Income</span><span class="font-bold text-green">₹${Number(p.monthly_income||0).toLocaleString('en-IN')}/mo</span></div>
+            <div class="flex-between"><span class="text-sm text-muted">Existing EMI</span><span class="font-bold">₹${Number(p.existing_emi||0).toLocaleString('en-IN')}/mo</span></div>
+            <div class="flex-between"><span class="text-sm text-muted">Education</span><span class="font-bold">${p.education||'—'}</span></div>
+        </div>`;
+}
+loadProfile();
+
+document.getElementById('loanForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn = this.querySelector('button[type=submit]');
+    btn.textContent = '🤖 Analyzing...'; btn.disabled = true;
+    const alertBox = document.getElementById('alertBox');
+    alertBox.innerHTML = '';
+    try {
+        const res = await apiFetch('/api/loan-applications/', {
+            method: 'POST',
+            body: JSON.stringify({
+                loan_type: document.getElementById('loan_type').value,
+                loan_amount_requested: document.getElementById('loan_amount').value,
+                tenure_years: document.getElementById('tenure_years').value,
+                purpose: document.getElementById('purpose').value
+            })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            window.location.href = `history.html`;
+        } else {
+            const errs = Object.values(data).flat().join(' ');
+            alertBox.innerHTML = `<div class="alert alert-danger">${errs || 'Submission failed.'}</div>`;
+            btn.textContent = '🤖 Submit for AI Analysis'; btn.disabled = false;
+        }
+    } catch(err) {
+        alertBox.innerHTML = `<div class="alert alert-danger">Connection error.</div>`;
+        btn.textContent = '🤖 Submit for AI Analysis'; btn.disabled = false;
+    }
+});
+</script>
 </body>
 </html>

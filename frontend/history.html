@@ -1,77 +1,72 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Loan History - Antigravity Credit</title>
-  <link rel="stylesheet" href="assets/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan History — CreditAI Pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-  <!-- Brand Gradient SVG Definitions -->
-  <svg style="width:0; height:0; position:absolute;">
-    <defs>
-      <linearGradient id="brand-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#3b82f6" />
-        <stop offset="100%" stop-color="#8b5cf6" />
-      </linearGradient>
-    </defs>
-  </svg>
-
-  <nav class="navbar">
-    <a href="index.html" class="nav-brand">
-      <svg width="32" height="32" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m9-9H3M5.318 7.258l13.364 9.484M18.682 7.258L5.318 16.742" />
-      </svg>
-      <span>Antigravity Credit</span>
-    </a>
-    <ul class="nav-links">
-      <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
-      <li><a href="apply.html" class="nav-link">Apply</a></li>
-      <li><a href="bank.html" class="nav-link">Banks</a></li>
-      <li><a href="history.html" class="nav-link active">History</a></li>
-      <li><a href="report.html" class="nav-link">Report</a></li>
-      <li><a href="#" id="nav-settings-btn" class="nav-link">Settings</a></li>
-      <li><button id="nav-logout-btn" class="nav-btn" style="background: var(--bg-card); border: 1px solid var(--border-card);">Logout</button></li>
-    </ul>
-  </nav>
-
-  <main class="container">
-    <header style="margin-bottom: 2rem;">
-      <h1 style="font-family: var(--font-title); font-size: 2.25rem;">Application History</h1>
-      <p style="color: var(--text-secondary); margin-top: 0.25rem;">Review all previously evaluated loan requests and their status histories.</p>
-    </header>
-
-    <div class="card">
-      <div id="history-loading" style="text-align: center; padding: 3rem 0;">
-        <div class="loading-spinner"></div>
-        <p style="color: var(--text-secondary); margin-top: 1rem;">Retrieving transaction records...</p>
-      </div>
-
-      <div class="table-container">
-        <table>
-          <thead>
-            <tr>
-              <th>Application ID</th>
-              <th>Loan Category</th>
-              <th>Requested Principal</th>
-              <th>Approved Value</th>
-              <th>Decision Status</th>
-              <th>AI Score</th>
-              <th>Applied On</th>
-            </tr>
-          </thead>
-          <tbody id="history-tbody">
-            <!-- Dynamically populated from JS -->
-          </tbody>
-        </table>
-      </div>
+<nav class="navbar" id="navbar"></nav>
+<div class="page">
+<div class="container">
+    <div class="section-header mb-3">
+        <div>
+            <h1 class="section-title">📁 Loan Applications</h1>
+            <p class="section-subtitle">Your complete loan application history</p>
+        </div>
+        <a href="apply.html" class="btn btn-primary">+ New Application</a>
     </div>
-  </main>
+    <div class="card">
+        <div id="historyContent">
+            <div class="empty-state"><div class="empty-icon">⏳</div><div class="empty-title">Loading...</div></div>
+        </div>
+    </div>
+</div>
+</div>
+<script src="assets/app.js"></script>
+<script>
+requireAuth();
+renderNavbar('history');
 
-  <footer>
-    <p>&copy; 2026 Antigravity Credit scoring engine. Project frontend on Vercel, backend on Hugging Face Spaces, and databases on Neon Serverless Postgres.</p>
-  </footer>
-
-  <script src="assets/app.js"></script>
+async function loadHistory() {
+    const res = await apiFetch('/api/loan-applications/');
+    const loans = await res.json();
+    if (!loans.length) {
+        document.getElementById('historyContent').innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon">📋</div>
+                <div class="empty-title">No applications yet</div>
+                <div class="empty-desc">Submit your first loan application to get started</div>
+                <a href="apply.html" class="btn btn-primary">Apply for Loan</a>
+            </div>`;
+        return;
+    }
+    const rows = loans.map(a => {
+        const sc = a.credit_score;
+        const scColor = sc >= 750 ? 'var(--green)' : sc >= 650 ? 'var(--yellow)' : 'var(--red)';
+        const statusBadge = a.status === 'approved' ? '<span class="badge badge-success">✓ Approved</span>'
+            : a.status === 'rejected' ? '<span class="badge badge-danger">✗ Rejected</span>'
+            : a.status === 'conditional' ? '<span class="badge badge-warning">⚡ Conditional</span>'
+            : `<span class="badge badge-secondary">⏳ ${a.status}</span>`;
+        return `<tr>
+            <td><span style="font-weight:600;">${a.loan_type}</span></td>
+            <td class="font-mono">₹${Number(a.loan_amount_requested).toLocaleString('en-IN')}</td>
+            <td>${sc ? `<span class="font-mono font-bold" style="color:${scColor}">${sc}</span>` : '—'}</td>
+            <td>${statusBadge}</td>
+            <td class="text-sm text-muted">${new Date(a.applied_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</td>
+            <td class="text-sm text-muted">${a.tenure_years ? a.tenure_years + ' yrs' : '—'}</td>
+        </tr>`;
+    }).join('');
+    document.getElementById('historyContent').innerHTML = `
+        <div class="table-wrap"><table>
+            <thead><tr><th>Type</th><th>Amount</th><th>Credit Score</th><th>Status</th><th>Applied On</th><th>Tenure</th></tr></thead>
+            <tbody>${rows}</tbody>
+        </table></div>`;
+}
+loadHistory();
+</script>
 </body>
 </html>

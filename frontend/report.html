@@ -1,116 +1,135 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Credit Report - Antigravity Credit</title>
-  <link rel="stylesheet" href="assets/style.css">
-  <!-- Chart.js CDN for visual insights -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Report — CreditAI Pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/style.css">
+    <style>
+        .score-ring { position:relative; display:inline-flex; align-items:center; justify-content:center; }
+        .score-ring svg { transform:rotate(-90deg); }
+        .score-ring .score-text { position:absolute; text-align:center; }
+        .score-number { font-size:2.8rem; font-weight:800; font-family:var(--font-mono); }
+        .score-label { font-size:0.7rem; color:var(--text2); text-transform:uppercase; letter-spacing:0.08em; }
+        .factor-row { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid rgba(30,45,74,0.5); }
+        .factor-row:last-child { border-bottom:none; }
+        .factor-icon { font-size:1.1rem; flex-shrink:0; }
+        .factor-label { font-size:0.85rem; flex:1; }
+        .factor-badge { font-size:0.72rem; font-weight:700; }
+    </style>
 </head>
 <body>
-  <!-- Brand Gradient SVG Definitions -->
-  <svg style="width:0; height:0; position:absolute;">
-    <defs>
-      <linearGradient id="brand-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#3b82f6" />
-        <stop offset="100%" stop-color="#8b5cf6" />
-      </linearGradient>
-    </defs>
-  </svg>
-
-  <nav class="navbar">
-    <a href="index.html" class="nav-brand">
-      <svg width="32" height="32" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m9-9H3M5.318 7.258l13.364 9.484M18.682 7.258L5.318 16.742" />
-      </svg>
-      <span>Antigravity Credit</span>
-    </a>
-    <ul class="nav-links">
-      <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
-      <li><a href="apply.html" class="nav-link">Apply</a></li>
-      <li><a href="bank.html" class="nav-link">Banks</a></li>
-      <li><a href="history.html" class="nav-link">History</a></li>
-      <li><a href="report.html" class="nav-link active">Report</a></li>
-      <li><a href="#" id="nav-settings-btn" class="nav-link">Settings</a></li>
-      <li><button id="nav-logout-btn" class="nav-btn" style="background: var(--bg-card); border: 1px solid var(--border-card);">Logout</button></li>
-    </ul>
-  </nav>
-
-  <main class="container">
-    <header style="margin-bottom: 2rem;">
-      <h1 style="font-family: var(--font-title); font-size: 2.25rem;">Credit Analysis Report</h1>
-      <p style="color: var(--text-secondary); margin-top: 0.25rem;">Visual creditworthiness trends, AI model variables, and feature weight breakdowns.</p>
-    </header>
-
-    <div id="report-loading" style="text-align: center; padding: 3rem 0;">
-      <div class="loading-spinner"></div>
-      <p style="color: var(--text-secondary); margin-top: 1rem;">Retrieving credit records...</p>
+<nav class="navbar" id="navbar"></nav>
+<div class="page">
+<div class="container">
+    <div class="section-header mb-3">
+        <div>
+            <h1 class="section-title">📈 Credit Report</h1>
+            <p class="section-subtitle">Your complete AI-generated credit analysis</p>
+        </div>
+        <a href="apply.html" class="btn btn-primary">+ Apply for Loan</a>
     </div>
-
-    <!-- Credit Report Content -->
-    <div id="report-content" style="display: none;">
-      
-      <!-- Summary Dial card -->
-      <section class="card" style="margin-bottom: 2rem; display: flex; flex-wrap: wrap; gap: 2rem; align-items: center; justify-content: space-around;">
-        <div class="score-circle-container">
-          <svg width="180" height="180" class="score-dial">
-            <defs>
-              <linearGradient id="score-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop id="report-score-start" offset="0%" stop-color="var(--color-primary)" />
-                <stop id="report-score-end" offset="100%" stop-color="var(--color-secondary)" />
-              </linearGradient>
-            </defs>
-            <circle cx="90" cy="90" r="70" class="score-dial-bg" />
-            <circle cx="90" cy="90" r="70" id="report-dial-fill" class="score-dial-fill" />
-          </svg>
-          <div class="score-text">
-            <div id="report-score" class="score-number">N/A</div>
-            <div class="score-label">Latest Score</div>
-          </div>
-        </div>
-
-        <div style="flex: 1; min-width: 280px; max-width: 450px;">
-          <h3 style="font-family: var(--font-title); margin-bottom: 1rem; color: var(--color-primary);">Evaluation Drivers</h3>
-          <div style="display: flex; flex-direction: column; gap: 1rem;">
-            <div>
-              <h4 style="font-size: 0.95rem; color: var(--color-approved); font-family: var(--font-title); margin-bottom:0.4rem;">Top Positives</h4>
-              <ul id="report-pos-factors" class="factor-list" style="font-size: 0.85rem;"></ul>
-            </div>
-            <div>
-              <h4 style="font-size: 0.95rem; color: var(--color-rejected); font-family: var(--font-title); margin-bottom:0.4rem;">Risk Factors</h4>
-              <ul id="report-neg-factors" class="factor-list" style="font-size: 0.85rem;"></ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Charts Grid -->
-      <section class="grid-2">
-        <!-- Line Chart Card -->
-        <div class="card">
-          <h3 style="font-family: var(--font-title); font-size: 1.25rem; margin-bottom: 1.5rem;">Score History Trend</h3>
-          <div class="chart-wrapper">
-            <canvas id="scoreHistoryChart"></canvas>
-          </div>
-        </div>
-
-        <!-- Radar Chart Card -->
-        <div class="card" id="ai-radar-container" style="display: none;">
-          <h3 style="font-family: var(--font-title); font-size: 1.25rem; margin-bottom: 1.5rem;">Risk Dimension Breakdown</h3>
-          <div class="chart-wrapper">
-            <canvas id="featureRadarChart"></canvas>
-          </div>
-        </div>
-      </section>
-
+    <div id="reportContent">
+        <div class="empty-state"><div class="empty-icon">📊</div><div class="empty-title">Loading report...</div></div>
     </div>
-  </main>
+</div>
+</div>
+<script src="assets/app.js"></script>
+<script>
+requireAuth();
+renderNavbar('report');
 
-  <footer>
-    <p>&copy; 2026 Antigravity Credit scoring engine. Project frontend on Vercel, backend on Hugging Face Spaces, and databases on Neon Serverless Postgres.</p>
-  </footer>
+async function loadReport() {
+    try {
+        const res = await apiFetch('/api/credit-report/');
+        if (!res.ok) throw new Error('failed');
+        const data = await res.json();
 
-  <script src="assets/app.js"></script>
+        if (!data.latest_score) {
+            document.getElementById('reportContent').innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">📊</div>
+                    <div class="empty-title">No credit score yet</div>
+                    <div class="empty-desc">Apply for a loan to get your AI-generated credit score and full report</div>
+                    <a href="apply.html" class="btn btn-primary">Apply Now</a>
+                </div>`;
+            return;
+        }
+
+        const s = data.latest_score.score;
+        const color = s >= 750 ? 'var(--green)' : s >= 650 ? 'var(--yellow)' : 'var(--red)';
+        const cat = s >= 750 ? 'Excellent' : s >= 700 ? 'Good' : s >= 650 ? 'Fair' : 'Poor';
+        const catClass = s >= 750 ? 'badge-success' : s >= 700 ? 'badge-info' : s >= 650 ? 'badge-warning' : 'badge-danger';
+
+        const positives = (data.latest_score.positive_factors || []).map(f =>
+            `<div class="factor-row"><span class="factor-icon">✅</span><span class="factor-label">${f}</span><span class="badge badge-success factor-badge">Positive</span></div>`).join('');
+        const negatives = (data.latest_score.negative_factors || []).map(f =>
+            `<div class="factor-row"><span class="factor-icon">❌</span><span class="factor-label">${f}</span><span class="badge badge-danger factor-badge">Negative</span></div>`).join('');
+
+        const history = (data.score_history || []).map(h =>
+            `<tr><td>${new Date(h.score_date).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</td>
+             <td><span class="font-mono font-bold" style="color:${h.score>=750?'var(--green)':h.score>=650?'var(--yellow)':'var(--red)'}">${h.score}</span></td>
+             <td class="text-sm text-muted">${h.loan_type || '—'}</td></tr>`).join('');
+
+        document.getElementById('reportContent').innerHTML = `
+            <div class="grid" style="grid-template-columns:1fr 2fr;gap:1.5rem;">
+                <div>
+                    <div class="card mb-2" style="text-align:center;padding:2rem 1.5rem;">
+                        <div class="score-ring">
+                            <svg width="200" height="200" viewBox="0 0 200 200">
+                                <circle cx="100" cy="100" r="85" fill="none" stroke="var(--border)" stroke-width="14"/>
+                                <circle cx="100" cy="100" r="85" fill="none" stroke="${color}" stroke-width="14"
+                                    stroke-linecap="round" stroke-dasharray="${Math.min(s,900)} 900"
+                                    style="transition:stroke-dasharray 1.5s ease;"/>
+                            </svg>
+                            <div class="score-text">
+                                <div class="score-number" style="color:${color}">${s}</div>
+                                <div class="score-label">CIBIL Score</div>
+                            </div>
+                        </div>
+                        <div style="margin-top:1.25rem;">
+                            <span class="badge ${catClass}" style="font-size:0.9rem;padding:8px 20px;">${cat}</span>
+                        </div>
+                        <p class="text-sm text-muted" style="margin-top:1rem;">
+                            Score range: 300 – 900<br>
+                            Updated: ${new Date(data.latest_score.score_date).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}
+                        </p>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><div class="card-title">📊 Score Range Guide</div></div>
+                        <div style="display:flex;flex-direction:column;gap:8px;">
+                            <div class="flex-between"><span class="text-sm">750–900</span><span class="badge badge-success">Excellent</span></div>
+                            <div class="flex-between"><span class="text-sm">700–749</span><span class="badge badge-info">Good</span></div>
+                            <div class="flex-between"><span class="text-sm">650–699</span><span class="badge badge-warning">Fair</span></div>
+                            <div class="flex-between"><span class="text-sm">300–649</span><span class="badge badge-danger">Poor</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="card mb-2">
+                        <div class="card-header"><div class="card-title">✅ Positive Factors</div></div>
+                        ${positives || '<div class="text-sm text-muted" style="padding:1rem;">No positive factors recorded yet.</div>'}
+                    </div>
+                    <div class="card mb-2">
+                        <div class="card-header"><div class="card-title">❌ Negative Factors</div></div>
+                        ${negatives || '<div class="text-sm text-muted" style="padding:1rem;">No negative factors — great profile!</div>'}
+                    </div>
+                    ${history ? `<div class="card">
+                        <div class="card-header"><div class="card-title">📅 Score History</div></div>
+                        <div class="table-wrap"><table>
+                            <thead><tr><th>Date</th><th>Score</th><th>Loan Type</th></tr></thead>
+                            <tbody>${history}</tbody>
+                        </table></div>
+                    </div>` : ''}
+                </div>
+            </div>`;
+    } catch(e) {
+        document.getElementById('reportContent').innerHTML = `<div class="alert alert-danger">Failed to load credit report. Please try again.</div>`;
+    }
+}
+loadReport();
+</script>
 </body>
 </html>

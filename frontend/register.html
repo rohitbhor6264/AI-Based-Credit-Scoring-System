@@ -1,70 +1,103 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Get Started - Antigravity Credit</title>
-  <link rel="stylesheet" href="assets/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register — CreditAI Pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-  <!-- Brand Gradient SVG Definitions -->
-  <svg style="width:0; height:0; position:absolute;">
-    <defs>
-      <linearGradient id="brand-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#3b82f6" />
-        <stop offset="100%" stop-color="#8b5cf6" />
-      </linearGradient>
-    </defs>
-  </svg>
-
-  <nav class="navbar">
-    <a href="index.html" class="nav-brand">
-      <svg width="32" height="32" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m9-9H3M5.318 7.258l13.364 9.484M18.682 7.258L5.318 16.742" />
-      </svg>
-      <span>Antigravity Credit</span>
-    </a>
-    <ul class="nav-links">
-      <li><a href="index.html" class="nav-link">Home</a></li>
-      <li><a href="login.html" class="nav-link">Sign In</a></li>
-    </ul>
-  </nav>
-
-  <main class="container" style="display: flex; align-items: center; justify-content: center; min-height: 70vh;">
-    <div class="card" style="width: 100%; max-width: 400px;">
-      <h2 style="font-family: var(--font-title); font-size: 1.75rem; text-align: center; margin-bottom: 0.5rem;">Create Account</h2>
-      <p style="color: var(--text-secondary); font-size: 0.9rem; text-align: center; margin-bottom: 2rem;">Join Antigravity Credit to assess and monitor credit health profiles.</p>
-      
-      <form id="register-form">
-        <div class="form-group">
-          <label for="username">Username</label>
-          <input type="text" id="username" class="form-control" placeholder="Choose a username" required autocomplete="username">
+<div class="auth-page">
+    <div class="auth-card" style="max-width:480px;">
+        <div class="auth-logo">
+            <div class="logo">🏦</div>
+            <h1>AI Based Credit <span style="color:var(--accent)">Pro</span></h1>
+            <p style="color:var(--text2);font-size:0.875rem;margin-top:4px;">Create Your Account</p>
         </div>
-        
-        <div class="form-group">
-          <label for="email">Email Address</label>
-          <input type="email" id="email" class="form-control" placeholder="Enter email address" required autocomplete="email">
+        <div id="alertBox"></div>
+        <form id="registerForm">
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label class="form-label">First Name</label>
+                    <input type="text" id="first_name" class="form-control" placeholder="First name" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Last Name</label>
+                    <input type="text" id="last_name" class="form-control" placeholder="Last name" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Username</label>
+                <input type="text" id="username" class="form-control" placeholder="Choose a username" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" id="email" class="form-control" placeholder="your@email.com" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" id="password1" class="form-control" placeholder="Create password" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Confirm Password</label>
+                <input type="password" id="password2" class="form-control" placeholder="Confirm password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;justify-content:center;margin-top:0.5rem;">
+                🚀 Create Account
+            </button>
+        </form>
+        <div class="auth-footer">
+            Already registered? <a href="login.html">Sign in</a>
         </div>
-        
-        <div class="form-group">
-          <label for="password">Password</label>
-          <input type="password" id="password" class="form-control" placeholder="Choose a password" required autocomplete="new-password">
-        </div>
-        
-        <button type="submit" class="btn btn-primary btn-full" style="margin-top: 1.5rem;">Register</button>
-      </form>
-      
-      <div style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem;">
-        <span style="color: var(--text-secondary);">Already have an account?</span>
-        <a href="login.html" style="color: var(--color-primary); font-weight: 600; text-decoration: none; margin-left: 0.25rem;">Sign in here</a>
-      </div>
     </div>
-  </main>
+</div>
+<script src="assets/app.js"></script>
+<script>
+if (getToken()) { window.location.href = 'dashboard.html'; }
 
-  <footer>
-    <p>&copy; 2026 Antigravity Credit scoring engine. Project frontend on Vercel, backend on Hugging Face Spaces, and databases on Neon Serverless Postgres.</p>
-  </footer>
+document.getElementById('registerForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const p1 = document.getElementById('password1').value;
+    const p2 = document.getElementById('password2').value;
+    if (p1 !== p2) { showAlert('Passwords do not match.', 'danger'); return; }
+    const btn = this.querySelector('button[type=submit]');
+    btn.textContent = '⏳ Creating...';
+    btn.disabled = true;
+    try {
+        const res = await apiFetch('/api/auth/register/', {
+            method: 'POST',
+            body: JSON.stringify({
+                first_name: document.getElementById('first_name').value,
+                last_name: document.getElementById('last_name').value,
+                username: document.getElementById('username').value,
+                email: document.getElementById('email').value,
+                password: p1
+            })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            setToken(data.token);
+            setUser(data.user);
+            window.location.href = 'dashboard.html';
+        } else {
+            const errs = Object.values(data).flat().join(' ');
+            showAlert(errs || 'Registration failed.', 'danger');
+            btn.textContent = '🚀 Create Account';
+            btn.disabled = false;
+        }
+    } catch(err) {
+        showAlert('Connection error. Is the backend running?', 'danger');
+        btn.textContent = '🚀 Create Account';
+        btn.disabled = false;
+    }
+});
 
-  <script src="assets/app.js"></script>
+function showAlert(msg, type) {
+    document.getElementById('alertBox').innerHTML =
+        `<div class="alert alert-${type}" style="animation:slideIn 0.3s ease;">${msg}</div>`;
+}
+</script>
 </body>
 </html>

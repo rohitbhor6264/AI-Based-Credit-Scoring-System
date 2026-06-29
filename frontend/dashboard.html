@@ -1,159 +1,269 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard - Antigravity Credit</title>
-  <link rel="stylesheet" href="assets/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — AI Based Credit</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/style.css">
+    <style>
+        .score-ring { position:relative; display:inline-flex; align-items:center; justify-content:center; }
+        .score-ring svg { transform:rotate(-90deg); }
+        .score-ring .score-text { position:absolute; text-align:center; }
+        .score-number { font-size:2.2rem; font-weight:800; font-family:var(--font-mono); }
+        .score-label { font-size:0.7rem; color:var(--text2); text-transform:uppercase; letter-spacing:0.08em; }
+        .quick-actions { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:2rem; }
+        .qa-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1.25rem; text-align:center; text-decoration:none; transition:all 0.2s; cursor:pointer; }
+        .qa-card:hover { border-color:var(--border2); transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,0.3); }
+        .qa-icon { font-size:1.75rem; margin-bottom:8px; }
+        .qa-title { font-size:0.8rem; font-weight:600; color:var(--text); }
+        .qa-desc { font-size:0.72rem; color:var(--text2); margin-top:2px; }
+        @media(max-width:768px) { .quick-actions { grid-template-columns:repeat(2,1fr); } }
+    </style>
 </head>
 <body>
-  <!-- Brand Gradient SVG Definitions -->
-  <svg style="width:0; height:0; position:absolute;">
-    <defs>
-      <linearGradient id="brand-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#3b82f6" />
-        <stop offset="100%" stop-color="#8b5cf6" />
-      </linearGradient>
-    </defs>
-  </svg>
-
-  <nav class="navbar">
-    <a href="index.html" class="nav-brand">
-      <svg width="32" height="32" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m9-9H3M5.318 7.258l13.364 9.484M18.682 7.258L5.318 16.742" />
-      </svg>
-      <span>Antigravity Credit</span>
-    </a>
-    <ul class="nav-links">
-      <li><a href="dashboard.html" class="nav-link active">Dashboard</a></li>
-      <li><a href="apply.html" class="nav-link">Apply</a></li>
-      <li><a href="bank.html" class="nav-link">Banks</a></li>
-      <li><a href="history.html" class="nav-link">History</a></li>
-      <li><a href="report.html" class="nav-link">Report</a></li>
-      <li><a href="#" id="nav-settings-btn" class="nav-link">Settings</a></li>
-      <li><button id="nav-logout-btn" class="nav-btn" style="background: var(--bg-card); border: 1px solid var(--border-card);">Logout</button></li>
-    </ul>
-  </nav>
-
-  <main class="container">
-    <!-- Loading indicator -->
-    <div id="dashboard-loading" style="text-align: center; padding: 5rem 0;">
-      <div class="loading-spinner"></div>
-      <p style="color: var(--text-secondary); margin-top: 1rem;">Retrieving dashboard data...</p>
-    </div>
-
-    <!-- Main Dashboard Content (Initially Hidden) -->
-    <div id="dashboard-content" style="display: none;">
-      <header style="margin-bottom: 2.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+<nav class="navbar" id="navbar"></nav>
+<div class="page">
+<div class="container">
+    <div class="flex-between mb-3">
         <div>
-          <h1 style="font-family: var(--font-title); font-size: 2.25rem;">Dashboard</h1>
-          <p style="color: var(--text-secondary); margin-top: 0.25rem;">Welcome back, <span id="user-welcome-name" style="color: var(--text-primary); font-weight: 600;">Applicant</span></p>
+            <h1 class="section-title" id="welcomeTitle">Welcome Back 👋</h1>
+            <p class="section-subtitle" id="panInfo"></p>
         </div>
-        <div style="display: flex; gap: 0.75rem;">
-          <a href="profile.html" class="btn btn-secondary">Update Profile</a>
-          <a href="apply.html" class="btn btn-primary">Apply for Loan</a>
-        </div>
-      </header>
-
-      <!-- Stats Grid -->
-      <section class="grid-3" style="margin-bottom: 2rem;">
-        <div class="card stat-card">
-          <div class="stat-icon">
-            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
-            </svg>
-          </div>
-          <div class="stat-details">
-            <h4>Total Applications</h4>
-            <div id="stat-total-loans" class="stat-value">0</div>
-          </div>
-        </div>
-
-        <div class="card stat-card">
-          <div class="stat-icon" style="color: var(--color-approved); background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.2);">
-            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z" />
-            </svg>
-          </div>
-          <div class="stat-details">
-            <h4>Approved Loans</h4>
-            <div id="stat-approved-loans" class="stat-value">0</div>
-          </div>
-        </div>
-
-        <div class="card stat-card">
-          <div class="stat-icon" style="color: var(--color-primary); background: rgba(59, 130, 246, 0.1); border-color: rgba(59, 130, 246, 0.2);">
-            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <div class="stat-details">
-            <h4>Pending Decisions</h4>
-            <div id="stat-pending-loans" class="stat-value">0</div>
-          </div>
-        </div>
-
-        <div class="card stat-card" style="grid-column: span 3;">
-          <div class="stat-icon" style="color: var(--color-secondary); background: rgba(139, 92, 246, 0.1); border-color: rgba(139, 92, 246, 0.2);">
-            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <div class="stat-details" style="flex: 1; display: flex; justify-content: space-between; align-items: center;">
-            <div>
-              <h4>Latest Credit Score</h4>
-              <div id="stat-credit-score" class="stat-value">N/A</div>
-            </div>
-            <a href="report.html" class="btn btn-secondary" style="padding: 0.4rem 1rem; font-size: 0.85rem;">View Full Report</a>
-          </div>
-        </div>
-      </section>
-
-      <!-- Left / Right Grid Layout -->
-      <div class="grid-2">
-        <!-- Connected Accounts -->
-        <div class="card" style="display: flex; flex-direction: column;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-            <h3 style="font-family: var(--font-title); font-size: 1.25rem;">Connected Accounts</h3>
-            <a href="bank.html" class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">Manage</a>
-          </div>
-          <div id="dashboard-banks-list" style="flex: 1; display: flex; flex-direction: column; gap: 0.5rem;">
-            <!-- Bank list dynamic render -->
-          </div>
-        </div>
-
-        <!-- Recent Applications -->
-        <div class="card" style="display: flex; flex-direction: column; grid-column: span 1;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-            <h3 style="font-family: var(--font-title); font-size: 1.25rem;">Recent Applications</h3>
-            <a href="history.html" class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">View History</a>
-          </div>
-          <div class="table-container">
-            <table>
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Type</th>
-                  <th>Requested</th>
-                  <th>Status</th>
-                  <th>AI Score</th>
-                  <th>Date</th>
-                </tr>
-              </thead>
-              <tbody id="recent-loans-tbody">
-                <!-- Recent loans dynamic render -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+        <a href="apply.html" class="btn btn-primary btn-lg">+ Apply for Loan</a>
     </div>
-  </main>
 
-  <footer>
-    <p>&copy; 2026 Antigravity Credit scoring engine. Project frontend on Vercel, backend on Hugging Face Spaces, and databases on Neon Serverless Postgres.</p>
-  </footer>
+    <!-- Stats Row -->
+    <div class="grid grid-4 mb-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(0,212,255,0.1);">🏛️</div>
+            <div>
+                <div class="stat-value text-accent" id="statBanks">—</div>
+                <div class="stat-label">Bank Accounts</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(0,229,160,0.1);">✅</div>
+            <div>
+                <div class="stat-value text-green" id="statApproved">—</div>
+                <div class="stat-label">Loans Approved</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(255,215,0,0.1);">⏳</div>
+            <div>
+                <div class="stat-value" style="color:var(--yellow);" id="statPending">—</div>
+                <div class="stat-label">Pending</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(255,140,66,0.1);">📊</div>
+            <div>
+                <div class="stat-value" style="color:var(--orange);" id="statTotal">—</div>
+                <div class="stat-label">Total Applications</div>
+            </div>
+        </div>
+    </div>
 
-  <script src="assets/app.js"></script>
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <a href="apply.html" class="qa-card">
+            <div class="qa-icon">📋</div>
+            <div class="qa-title">Apply for Loan</div>
+            <div class="qa-desc">Home, Auto, Personal &amp; more</div>
+        </a>
+        <a href="bank.html" class="qa-card">
+            <div class="qa-icon">🏛️</div>
+            <div class="qa-title">Add Bank Account</div>
+            <div class="qa-desc">Link new bank account</div>
+        </a>
+        <a href="report.html" class="qa-card">
+            <div class="qa-icon">📈</div>
+            <div class="qa-title">Credit Report</div>
+            <div class="qa-desc">View your CIBIL score</div>
+        </a>
+        <a href="profile.html" class="qa-card">
+            <div class="qa-icon">👤</div>
+            <div class="qa-title">Edit Profile</div>
+            <div class="qa-desc">Update your details</div>
+        </a>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="grid" style="grid-template-columns:1fr 2fr;gap:1.5rem;">
+        <!-- Credit Score -->
+        <div>
+            <div class="card mb-2">
+                <div class="card-header">
+                    <div class="card-title">🎯 Credit Score</div>
+                    <a href="report.html" class="text-sm text-accent" style="text-decoration:none;">Full Report →</a>
+                </div>
+                <div id="scoreSection" style="text-align:center;padding:1rem 0;">
+                    <div class="empty-state">
+                        <div class="empty-icon">📊</div>
+                        <div class="empty-title">No score yet</div>
+                        <div class="empty-desc">Apply for a loan to get your AI credit score</div>
+                        <a href="apply.html" class="btn btn-primary">Apply Now</a>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">💼 Financial Summary</div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:12px;" id="financialSummary">
+                    <div class="text-sm text-muted" style="text-align:center;padding:1rem;">Loading profile...</div>
+                </div>
+            </div>
+        </div>
+        <!-- Right Column -->
+        <div>
+            <div class="card mb-2">
+                <div class="card-header">
+                    <div class="card-title">🏛️ Linked Bank Accounts</div>
+                    <a href="bank.html" class="btn btn-outline" style="padding:5px 12px;font-size:0.78rem;">+ Add</a>
+                </div>
+                <div id="bankSection">
+                    <div class="empty-state" style="padding:2rem;">
+                        <div class="empty-icon">🏦</div>
+                        <div class="empty-title">No bank accounts linked</div>
+                        <div class="empty-desc">Link your bank account to apply for loans</div>
+                        <a href="bank.html" class="btn btn-primary">Add Bank Account</a>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">📋 Recent Loan Applications</div>
+                    <a href="history.html" class="text-sm text-accent" style="text-decoration:none;">View all →</a>
+                </div>
+                <div id="loansSection">
+                    <div class="empty-state" style="padding:2rem;">
+                        <div class="empty-icon">📋</div>
+                        <div class="empty-title">No applications yet</div>
+                        <a href="apply.html" class="btn btn-primary" style="margin-top:1rem;">Apply for Loan</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+<script src="assets/app.js"></script>
+<script>
+requireAuth();
+renderNavbar('dashboard');
+
+async function loadDashboard() {
+    try {
+        const [dashRes, banksRes, loansRes] = await Promise.all([
+            apiFetch('/api/dashboard/'),
+            apiFetch('/api/bank-accounts/'),
+            apiFetch('/api/loan-applications/')
+        ]);
+        const dash = await dashRes.json();
+        const banks = await banksRes.json();
+        const loans = await loansRes.json();
+
+        // Welcome
+        const name = dash.profile?.full_name?.split(' ')[0] || getUser()?.username || '';
+        document.getElementById('welcomeTitle').textContent = `Welcome Back, ${name} 👋`;
+        if (dash.profile?.pan_number) {
+            document.getElementById('panInfo').innerHTML =
+                `PAN: <span class="font-mono text-accent">${dash.profile.pan_number}</span>${dash.profile.pan_verified ? ' <span class="badge badge-success" style="margin-left:8px;">✓ Verified</span>' : ''}`;
+        }
+
+        // Stats
+        document.getElementById('statBanks').textContent = banks.length ?? 0;
+        document.getElementById('statApproved').textContent = dash.approved_loans ?? 0;
+        document.getElementById('statPending').textContent = dash.pending_loans ?? 0;
+        document.getElementById('statTotal').textContent = dash.total_loans ?? 0;
+
+        // Credit Score
+        if (dash.latest_score) {
+            const s = dash.latest_score.score;
+            const color = s >= 750 ? 'var(--green)' : s >= 650 ? 'var(--yellow)' : 'var(--red)';
+            const cat = s >= 750 ? '<span class="badge badge-success" style="font-size:0.85rem;padding:6px 16px;">🟢 Excellent</span>'
+                      : s >= 700 ? '<span class="badge badge-info" style="font-size:0.85rem;padding:6px 16px;">🔵 Good</span>'
+                      : s >= 650 ? '<span class="badge badge-warning" style="font-size:0.85rem;padding:6px 16px;">🟡 Fair</span>'
+                      : '<span class="badge badge-danger" style="font-size:0.85rem;padding:6px 16px;">🔴 Poor</span>';
+            const circ = Math.min(s, 900);
+            const dashArr = `${circ} 900`;
+            document.getElementById('scoreSection').innerHTML = `
+                <div class="score-ring">
+                    <svg width="160" height="160" viewBox="0 0 160 160">
+                        <circle cx="80" cy="80" r="65" fill="none" stroke="var(--border)" stroke-width="12"/>
+                        <circle cx="80" cy="80" r="65" fill="none" stroke="${color}" stroke-width="12"
+                            stroke-linecap="round" stroke-dasharray="${dashArr}" style="transition:stroke-dasharray 1.5s ease;"/>
+                    </svg>
+                    <div class="score-text">
+                        <div class="score-number" style="color:${color}">${s}</div>
+                        <div class="score-label">CIBIL Score</div>
+                    </div>
+                </div>
+                <div style="margin-top:1rem;">${cat}</div>
+                <p class="text-sm text-muted" style="margin-top:8px;">Updated ${new Date(dash.latest_score.score_date).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</p>`;
+        }
+
+        // Financial Summary
+        if (dash.profile) {
+            const p = dash.profile;
+            document.getElementById('financialSummary').innerHTML = `
+                <div class="flex-between"><span class="text-sm text-muted">Monthly Income</span><span class="font-bold text-green">₹${Number(p.monthly_income||0).toLocaleString('en-IN')}</span></div>
+                <div class="flex-between"><span class="text-sm text-muted">Co-Applicant Income</span><span class="font-bold">₹${Number(p.co_applicant_income||0).toLocaleString('en-IN')}</span></div>
+                <div class="flex-between"><span class="text-sm text-muted">Existing EMIs</span><span class="font-bold text-red">₹${Number(p.existing_emi||0).toLocaleString('en-IN')}</span></div>
+                <div class="flex-between"><span class="text-sm text-muted">Employment</span><span class="font-bold">${p.employment_type||'—'}</span></div>
+                <div class="flex-between"><span class="text-sm text-muted">Credit History</span>${p.credit_history ? '<span class="badge badge-success">✓ Clean</span>' : '<span class="badge badge-danger">✗ Issues</span>'}</div>`;
+        }
+
+        // Bank Accounts
+        if (banks.length) {
+            document.getElementById('bankSection').innerHTML = banks.map(acc => `
+                <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <div style="width:40px;height:40px;background:linear-gradient(135deg,rgba(0,212,255,0.15),rgba(0,229,160,0.1));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;">🏦</div>
+                        <div>
+                            <div style="font-weight:600;font-size:0.875rem;">${acc.bank_name}</div>
+                            <div class="text-sm text-muted font-mono">****${String(acc.account_number).slice(-4)}</div>
+                        </div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-weight:700;color:var(--green);">₹${Number(acc.account_balance||0).toLocaleString('en-IN')}</div>
+                        <div class="text-sm text-muted">${acc.account_type}</div>
+                    </div>
+                    <div>${acc.is_primary ? '<span class="badge badge-info">Primary</span>' : ''}${acc.pan_linked ? '<span class="badge badge-success">PAN ✓</span>' : ''}</div>
+                </div>`).join('');
+        }
+
+        // Loans table
+        if (loans.length) {
+            const rows = loans.slice(0,5).map(a => {
+                const sc = a.credit_score;
+                const scColor = sc >= 750 ? 'var(--green)' : sc >= 650 ? 'var(--yellow)' : 'var(--red)';
+                const statusBadge = a.status === 'approved' ? '<span class="badge badge-success">✓ Approved</span>'
+                    : a.status === 'rejected' ? '<span class="badge badge-danger">✗ Rejected</span>'
+                    : a.status === 'conditional' ? '<span class="badge badge-warning">⚡ Conditional</span>'
+                    : `<span class="badge badge-secondary">⏳ ${a.status}</span>`;
+                return `<tr>
+                    <td><span style="font-weight:600;">${a.loan_type}</span></td>
+                    <td class="font-mono">₹${Number(a.loan_amount_requested).toLocaleString('en-IN')}</td>
+                    <td>${sc ? `<span class="font-mono font-bold" style="color:${scColor}">${sc}</span>` : '—'}</td>
+                    <td>${statusBadge}</td>
+                    <td class="text-sm text-muted">${new Date(a.applied_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short'})}</td>
+                </tr>`;
+            }).join('');
+            document.getElementById('loansSection').innerHTML = `
+                <div class="table-wrap"><table>
+                    <thead><tr><th>Type</th><th>Amount</th><th>Score</th><th>Status</th><th>Date</th></tr></thead>
+                    <tbody>${rows}</tbody>
+                </table></div>`;
+        }
+    } catch(e) {
+        console.error(e);
+    }
+}
+loadDashboard();
+</script>
 </body>
 </html>
